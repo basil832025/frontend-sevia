@@ -12,12 +12,12 @@
         return "{$count} {$suffix}";
     };
     $perfumeCollections = [
-        ['key' => 'muskusni', 'image' => 'collection-muskusni.png', 'mobileImage' => 'collection-muskusni-mobile.png', 'capsule' => st('home.collections.card_1.capsule', 'Капсула 01'), 'title' => st('home.collections.card_1.title', 'Мускусні'), 'count' => $collectionCountLabel('muskusni', st('home.collections.card_1.count', '24 аромати')), 'tone' => 'bg-[rgba(250,215,175,0.2)]'],
-        ['key' => 'kvitkovi', 'image' => 'collection-kvitkovi.png', 'mobileImage' => 'collection-kvitkovi-mobile.png', 'capsule' => st('home.collections.card_2.capsule', 'Капсула 02'), 'title' => st('home.collections.card_2.title', 'Квіткові'), 'count' => $collectionCountLabel('kvitkovi', st('home.collections.card_2.count', '32 аромати')), 'tone' => 'bg-[rgba(250,175,224,0.2)]'],
-        ['key' => 'solodki', 'image' => 'collection-solodki.png', 'mobileImage' => 'collection-solodki-mobile.png', 'capsule' => st('home.collections.card_3.capsule', 'Капсула 03'), 'title' => st('home.collections.card_3.title', 'Солодкі'), 'count' => $collectionCountLabel('solodki', st('home.collections.card_3.count', '26 ароматів')), 'tone' => 'bg-[rgba(250,175,178,0.2)]'],
-        ['key' => 'svigi-citrusovi', 'image' => 'collection-svigi.png', 'mobileImage' => 'collection-svigi.png', 'capsule' => st('home.collections.card_4.capsule', 'Капсула 04'), 'title' => st('home.collections.card_4.title', 'Свіжі/Цитрусові'), 'count' => $collectionCountLabel('svigi-citrusovi', st('home.collections.card_4.count', '24 аромати')), 'tone' => 'bg-[rgba(191,230,244,0.2)]'],
-        ['key' => 'shkiriani', 'image' => 'collection-shkira.png', 'mobileImage' => 'collection-shkira.png', 'capsule' => st('home.collections.card_5.capsule', 'Капсула 05'), 'title' => st('home.collections.card_5.title', 'Шкіряні'), 'count' => $collectionCountLabel('shkiriani', st('home.collections.card_5.count', '32 аромати')), 'tone' => 'bg-[rgba(213,182,158,0.2)]'],
-        ['key' => 'derevni', 'image' => 'collection-derevo.png', 'mobileImage' => 'collection-derevo.png', 'capsule' => st('home.collections.card_6.capsule', 'Капсула 06'), 'title' => st('home.collections.card_6.title', 'Деревні'), 'count' => $collectionCountLabel('derevni', st('home.collections.card_6.count', '26 ароматів')), 'tone' => 'bg-[rgba(208,186,156,0.2)]'],
+        ['key' => 'muskusni', 'image' => 'collection-muskusni.png', 'capsule' => st('home.collections.card_1.capsule', 'Капсула 01'), 'title' => st('home.collections.card_1.title', 'Мускусні'), 'count' => $collectionCountLabel('muskusni', st('home.collections.card_1.count', '24 аромати')), 'tone' => 'bg-[rgba(250,215,175,0.2)]'],
+        ['key' => 'kvitkovi', 'image' => 'collection-kvitkovi.png', 'capsule' => st('home.collections.card_2.capsule', 'Капсула 02'), 'title' => st('home.collections.card_2.title', 'Квіткові'), 'count' => $collectionCountLabel('kvitkovi', st('home.collections.card_2.count', '32 аромати')), 'tone' => 'bg-[rgba(250,175,224,0.2)]'],
+        ['key' => 'solodki', 'image' => 'collection-solodki.png', 'capsule' => st('home.collections.card_3.capsule', 'Капсула 03'), 'title' => st('home.collections.card_3.title', 'Солодкі'), 'count' => $collectionCountLabel('solodki', st('home.collections.card_3.count', '26 ароматів')), 'tone' => 'bg-[rgba(250,175,178,0.2)]'],
+        ['key' => 'svigi-citrusovi', 'image' => 'collection-svigi.png', 'capsule' => st('home.collections.card_4.capsule', 'Капсула 04'), 'title' => st('home.collections.card_4.title', 'Свіжі/Цитрусові'), 'count' => $collectionCountLabel('svigi-citrusovi', st('home.collections.card_4.count', '24 аромати')), 'tone' => 'bg-[rgba(191,230,244,0.2)]'],
+        ['key' => 'shkiriani', 'image' => 'collection-shkira.png', 'capsule' => st('home.collections.card_5.capsule', 'Капсула 05'), 'title' => st('home.collections.card_5.title', 'Шкіряні'), 'count' => $collectionCountLabel('shkiriani', st('home.collections.card_5.count', '32 аромати')), 'tone' => 'bg-[rgba(213,182,158,0.2)]'],
+        ['key' => 'derevni', 'image' => 'collection-derevo.png', 'capsule' => st('home.collections.card_6.capsule', 'Капсула 06'), 'title' => st('home.collections.card_6.title', 'Деревні'), 'count' => $collectionCountLabel('derevni', st('home.collections.card_6.count', '26 ароматів')), 'tone' => 'bg-[rgba(208,186,156,0.2)]'],
     ];
 @endphp
 
@@ -127,47 +127,31 @@
         </div>
 
         <div
-            class="grid min-h-[533px] grid-cols-3 gap-x-6 gap-y-[136px]
-           min-[1600px]:min-h-[711px] min-[1600px]:gap-x-8 min-[1600px]:gap-y-[181px]
-
-           min-[640px]:max-[1099px]:min-h-[515.45px]
-           min-[640px]:max-[1099px]:grid-cols-3
-           min-[640px]:max-[1099px]:gap-x-[17.29px] min-[640px]:max-[1099px]:gap-y-[100px]
-
-           max-sm:z-[1] max-sm:min-h-0 max-sm:w-full
-           max-sm:grid-cols-1 max-sm:gap-3.5 max-sm:pt-3"
-        >      @foreach ($perfumeCollections as $collection)
+            class="relative grid grid-cols-3 gap-x-6 gap-y-8
+           min-[1600px]:gap-x-8
+           min-[640px]:max-[1099px]:gap-x-[17.29px]
+           max-sm:z-[1] max-sm:w-full max-sm:grid-cols-1 max-sm:gap-3.5 max-sm:pt-3"
+        >
+            @foreach ($perfumeCollections as $collection)
                 <a
-                    class="group relative block h-[533px] min-w-0 overflow-visible
-           border border-[#E8DAD0] bg-white text-[#5B2730]
-
-           min-[640px]:max-[1099px]:h-[436.23px]
-
-           max-sm:h-auto max-sm:overflow-hidden"
+                    class="flex min-w-0 flex-col overflow-hidden border border-[#E8DAD0] bg-white text-[#5B2730]"
                     href="{{ route('collections.show', ['collection' => $collection['key']]) }}"
-                >     <figure class="absolute inset-px m-0 flex items-center justify-center overflow-hidden {{ $collection['tone'] }} max-sm:static max-sm:h-[158px] max-sm:w-full">
-                        <img class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] max-sm:hidden" src="{{ asset('vendor/frontend-sevia/images/' . $collection['image']) }}" alt="{{ $collection['title'] }}">
-                        <img class="hidden h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] max-sm:block" src="{{ asset('vendor/frontend-sevia/images/' . $collection['mobileImage']) }}" alt="{{ $collection['title'] }}">
-                        <span class="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#FDFBF8] via-[rgba(253,251,248,0.58)] to-transparent max-sm:hidden"></span>
+                >
+                    <figure class="m-0 aspect-[4/5] {{ $collection['tone'] }}">
+                        <img class="block h-full w-full object-contain" src="{{ asset('vendor/frontend-sevia/images/' . $collection['image']) }}" alt="{{ $collection['title'] }}">
                     </figure>
 
                     <div
-                        class="absolute left-2.5 right-2.5 bottom-[-92.61px]
-           flex min-h-[202px] flex-col gap-1.5
-           border border-[#5B2730] bg-[#FDFBF8]
-           px-9 py-6
+                        class="flex min-h-[202px] flex-1 flex-col gap-1.5
+           border-t border-[#E8DAD0] bg-[#FDFBF8] px-9 py-6
 
-           min-[640px]:max-[1099px]:left-[7.49px]
-           min-[640px]:max-[1099px]:right-[7.02px]
-           min-[640px]:max-[1099px]:bottom-[-67.93px]
            min-[640px]:max-[1099px]:min-h-[164px]
            min-[640px]:max-[1099px]:gap-[4.3px]
            min-[640px]:max-[1099px]:px-[clamp(8px,1.35vw,14px)]
            min-[640px]:max-[1099px]:py-[15.84px]
 
-           max-sm:static max-sm:min-h-[94px] max-sm:gap-[5px]
-           max-sm:border-0 max-sm:bg-white max-sm:px-[13px]
-           max-sm:pb-3.5 max-sm:pt-3"
+           max-sm:min-h-[94px] max-sm:gap-[5px]
+           max-sm:bg-white max-sm:px-[13px] max-sm:pb-3.5 max-sm:pt-3"
                     >
                         <h3
                             class="m-0 font-cormorant text-[48px] font-medium italic

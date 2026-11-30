@@ -378,8 +378,10 @@ document.querySelectorAll('[data-brand-toggle]').forEach((toggle) => {
 
 document.querySelectorAll('[data-brand-search]').forEach((search) => {
     const fieldset = search.closest('fieldset');
-    const items = fieldset?.querySelectorAll('[data-brand-list] label') ?? [];
+    const list = fieldset?.querySelector('[data-brand-list]');
+    const items = list?.querySelectorAll('label') ?? [];
     const toggle = fieldset?.querySelector('[data-brand-toggle]');
+    const collapseByExtra = list?.hasAttribute('data-brand-collapse-by-extra');
 
     search.addEventListener('input', () => {
         const term = search.value.trim().toLowerCase();
@@ -387,7 +389,8 @@ document.querySelectorAll('[data-brand-search]').forEach((search) => {
         items.forEach((item, index) => {
             const matches = item.textContent.toLowerCase().includes(term);
 
-            const shouldHide = term ? !matches : index >= 5;
+            const hiddenWhenCollapsed = collapseByExtra ? item.hasAttribute('data-brand-extra') : index >= 5;
+            const shouldHide = term ? !matches : hiddenWhenCollapsed;
 
             item.classList.toggle('hidden', shouldHide);
             item.classList.toggle('flex', !shouldHide);

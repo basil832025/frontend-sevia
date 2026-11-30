@@ -269,15 +269,19 @@
                                     <input class="min-w-0 flex-1 bg-transparent text-[12.5px] leading-[15px] text-[#5B2730] outline-none placeholder:text-[#C9A9B0]" type="search" placeholder="{{ st('common.search_brand', 'Пошук бренду...') }}" data-brand-search>
                                 </div>
 
-                                <div class="grid gap-1" data-brand-list>
-                                    @foreach (($group['role'] ?? null) === 'aroma' ? $group['values'] : collect($group['values'])->take(8) as $value)
-                                        <label class="flex h-8 cursor-pointer items-center gap-[11px] py-[7px] text-[13.5px] leading-4 text-[#7A4751] has-[:checked]:text-[#5B2730]">
+                                <div class="grid gap-1" data-brand-list data-brand-collapse-by-extra>
+                                    @foreach ($group['values'] as $value)
+                                        <label class="{{ $loop->iteration > 8 ? 'hidden' : 'flex' }} h-8 cursor-pointer items-center gap-[11px] py-[7px] text-[13.5px] leading-4 text-[#7A4751] has-[:checked]:text-[#5B2730]" @if ($loop->iteration > 8) data-brand-extra @endif>
                                             <input class="peer sr-only" type="checkbox" name="filters[{{ $group['id'] }}][]" value="{{ $value['id'] }}" @checked(in_array($value['id'], $selectedGroupValues, true))>
                                             <span class="grid size-[18px] place-items-center border border-[#E8DAD0] after:hidden after:h-[7px] after:w-2.5 after:rotate-[-45deg] after:border-b-[1.5px] after:border-l-[1.5px] after:border-white peer-checked:border-[#5B2730] peer-checked:bg-[#5B2730] peer-checked:after:block"></span>
                                             <span class="truncate">{{ $value['title'] }}</span>
                                         </label>
                                     @endforeach
                                 </div>
+
+                                @if (count($group['values']) > 8)
+                                    <button class="mt-2.5 text-[12px] uppercase leading-[19px] tracking-[2.16px] text-[#5B2730]" type="button" aria-expanded="false" data-brand-toggle data-expanded-label="{{ st('common.collapse', 'Згорнути') }}" data-collapsed-label="{{ st('common.show_all', 'Показати всі') }} ({{ count($group['values']) }}) +">{{ st('common.show_all', 'Показати всі') }} ({{ count($group['values']) }}) +</button>
+                                @endif
                             @else
                                 <div class="flex flex-wrap gap-2">
                                     @foreach ($group['values'] as $value)
