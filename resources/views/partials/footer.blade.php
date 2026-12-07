@@ -59,6 +59,11 @@
 
         <div class="hidden h-px w-full bg-[#E8DAD0] max-sm:block"></div>
 
+        <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#7A4751]" aria-label="Правова інформація">
+            <a class="underline hover:text-[#5B2730]" href="{{ route('legal.offer', [], false) }}">Договір публічної оферти</a>
+            <a class="underline hover:text-[#5B2730]" href="{{ route('legal.privacy', [], false) }}">Політика конфіденційності</a>
+        </nav>
+
         <div class="flex items-center justify-between gap-8 text-[11px] uppercase leading-[17px] tracking-[1.98px] text-[#A98088] max-lg:flex-col max-lg:items-start max-lg:gap-2.5 max-sm:gap-1 max-sm:text-[10px] max-sm:leading-3 max-sm:tracking-[0.6px]">
             <span>© 2026 Sevia · {{ $footerText('rights', 'Всі права захищені') }}</span>
             <span>Designed by Mariia Kunda</span>

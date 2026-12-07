@@ -86,6 +86,14 @@ Route::get('/faq', fn (SeviaTemplatePageController $controller) =>
     $controller->show('faq', 'front.sevia::page-templates.faq.fallback')
 )->name('faq');
 
+Route::get('/dogovor-publichnoj-ofertu', fn (SeviaTemplatePageController $controller) =>
+    $controller->legalPage('dogovor-publichnoj-ofertu')
+)->name('legal.offer');
+
+Route::get('/polityka-konfidentsiinosti', fn (SeviaTemplatePageController $controller) =>
+    $controller->legalPage('polityka-konfidentsiinosti')
+)->name('legal.privacy');
+
 Route::fallback(function () {
     return response()->view('front.sevia::errors.404', [], 404);
 });

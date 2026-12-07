@@ -13,14 +13,24 @@ class SeviaTemplatePageController
 {
     public function discoveryGuide(): View
     {
+        return $this->publishedArticle('discovery-53-how-it-works', 'front.sevia::discovery.guide');
+    }
+
+    public function legalPage(string $slug): View
+    {
+        return $this->publishedArticle($slug, 'front.sevia::legal.layout');
+    }
+
+    private function publishedArticle(string $slug, string $view): View
+    {
         $page = Pages::query()
-            ->where('slug', 'discovery-53-how-it-works')
+            ->where('slug', $slug)
             ->where('status', 'published')
             ->firstOrFail();
 
         $sanitizer = new HtmlSanitizer((new HtmlSanitizerConfig())->allowSafeElements()->allowRelativeLinks());
 
-        return view('front.sevia::discovery.guide', [
+        return view($view, [
             'title' => $page->getTranslation('title', app()->getLocale()),
             'description' => $page->meta_description[app()->getLocale()] ?? $page->meta_description['uk'] ?? '',
             'article' => $sanitizer->sanitize($page->getContentForLocale() ?? ''),
