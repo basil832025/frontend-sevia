@@ -97,8 +97,11 @@
                 </div>
                 <div class="mt-3 flex justify-between text-[13.5px] leading-5 text-[#7A4751]">
                      <span>{{ $liqpayText('shipping_payment', 'Доставка · оплата Новій пошті') }}</span>
-                     <span class="text-[#5B2730]">{{ ((float) $order->shipping_price) > 0 ? $money($order->shipping_price) : $liqpayText('free', 'безкоштовно') }}</span>
+                     <span class="whitespace-nowrap text-[#5B2730]">{{ ((float) $order->shipping_price) > 0 ? '≈ ' . $money($order->shipping_price) : $liqpayText('free', 'безкоштовно') }}</span>
                 </div>
+                @if ($order->shipping_method === 'nova_post' && (float) $order->shipping_price > 0)
+                    <p class="mt-1 text-xs leading-5 text-[#7A4751]">{{ $liqpayText('shipping_estimate', 'Вартість доставки орієнтовна. Точну суму ви сплатите окремо Новій пошті.') }}</p>
+                @endif
                 <div class="mt-5 flex items-baseline justify-between border-t border-[#E8DAD0] pt-5">
                      <span class="text-[10.5px] font-medium uppercase leading-4 tracking-[1.68px] text-[#7A4751]">{{ $liqpayText('pay_now', 'До сплати зараз') }}</span>
                     <strong class="font-cormorant text-[30px] font-semibold leading-[45px] text-[#5B2730]">{{ $money($order->grand_total) }}</strong>
