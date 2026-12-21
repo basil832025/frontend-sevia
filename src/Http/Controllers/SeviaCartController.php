@@ -4,7 +4,7 @@ namespace Basil832025\FrontendSevia\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Shop\Product;
-use App\Models\Shop\ProductCategory;
+use App\Services\SeviaBottles;
 use App\Services\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -146,23 +146,7 @@ class SeviaCartController extends Controller
     {
         $locale = app()->getLocale();
 
-        $category = ProductCategory::query()
-            ->where('slug', 'flakoni')
-            ->first();
-
-        if (! $category) {
-            return [];
-        }
-
-        return Product::query()
-            ->where(function ($query) use ($category): void {
-                $query
-                    ->where('category_id', $category->id)
-                    ->orWhereHas('categories', fn ($relation) => $relation->whereKey($category->id));
-            })
-            ->orderBy('sort')
-            ->orderBy('id')
-            ->get()
+        return collect(SeviaBottles::products())
             ->map(fn (Product $product): array => [
                 'id' => (int) $product->id,
                 'title' => $this->label($product, 'title', $locale) ?: 'Флакон',

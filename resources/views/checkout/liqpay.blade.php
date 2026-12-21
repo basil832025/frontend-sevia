@@ -7,7 +7,9 @@
         $liqpayText = static fn (string $key, string $default): string => st("checkout-liqpay.$key", $default);
         $money = fn ($value) => number_format((float) $value, 0, ',', ' ') . ' ₴';
         $saveEmailAction = route('checkout.pay.liqpay.email', $order);
-        $itemsCount = (int) $order->items->sum('qty');
+        $bottles = $order->items->filter(fn ($item) => data_get($item->meta, 'line_type') === 'bottle');
+        $itemsCount = (int) $order->items->sum('qty') - $bottles->sum('qty');
+        $bottleTotal = $bottles->sum(fn ($item) => $item->unit_price * $item->qty);
     @endphp
 
     <section class="mx-auto flex w-full max-w-[1180px] gap-14 px-6 py-14 max-lg:flex-col max-sm:px-5 max-sm:py-8">
@@ -93,8 +95,14 @@
             <div class="px-[26px] py-5">
                 <div class="flex justify-between text-[13.5px] leading-5 text-[#7A4751]">
                      <span>{{ $liqpayText('fragrances', 'Аромати') }} · {{ $itemsCount }}</span>
-                    <span class="text-[#5B2730]">{{ $money($order->total_price_sale ?? $order->total_price) }}</span>
+                    <span class="text-[#5B2730]">{{ $money(($order->total_price_sale ?? $order->total_price) - $bottleTotal) }}</span>
                 </div>
+                @if ($bottles->isNotEmpty())
+                    <div class="mt-3 flex justify-between text-[13.5px] leading-5 text-[#7A4751]">
+                        <span>{{ $liqpayText('bottles', 'Флакони') }} · {{ $bottles->sum('qty') }}</span>
+                        <span class="text-[#5B2730]">{{ $money($bottleTotal) }}</span>
+                    </div>
+                @endif
                 <div class="mt-3 flex justify-between text-[13.5px] leading-5 text-[#7A4751]">
                      <span>{{ $liqpayText('shipping_payment', 'Доставка · оплата Новій пошті') }}</span>
                      <span class="whitespace-nowrap text-[#5B2730]">{{ ((float) $order->shipping_price) > 0 ? '≈ ' . $money($order->shipping_price) : $liqpayText('free', 'безкоштовно') }}</span>
