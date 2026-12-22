@@ -86,6 +86,10 @@ Route::get('/faq', fn (SeviaTemplatePageController $controller) =>
     $controller->show('faq', 'front.sevia::page-templates.faq.fallback')
 )->name('faq');
 
+Route::get('/pro-nas', fn (SeviaTemplatePageController $controller) =>
+    $controller->legalPage('pro-nas')
+)->name('about');
+
 Route::get('/dogovor-publichnoj-ofertu', fn (SeviaTemplatePageController $controller) =>
     $controller->legalPage('dogovor-publichnoj-ofertu')
 )->name('legal.offer');
