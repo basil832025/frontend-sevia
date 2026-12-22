@@ -11,13 +11,13 @@
 
         return "{$count} {$suffix}";
     };
-    $perfumeCollections = [
-        ['key' => 'muskusni', 'image' => 'collection-muskusni.png', 'capsule' => st('home.collections.card_1.capsule', 'Капсула 01'), 'title' => st('home.collections.card_1.title', 'Мускусні'), 'count' => $collectionCountLabel('muskusni', st('home.collections.card_1.count', '24 аромати')), 'tone' => 'bg-[rgba(250,215,175,0.2)]'],
-        ['key' => 'kvitkovi', 'image' => 'collection-kvitkovi.png', 'capsule' => st('home.collections.card_2.capsule', 'Капсула 02'), 'title' => st('home.collections.card_2.title', 'Квіткові'), 'count' => $collectionCountLabel('kvitkovi', st('home.collections.card_2.count', '32 аромати')), 'tone' => 'bg-[rgba(250,175,224,0.2)]'],
-        ['key' => 'solodki', 'image' => 'collection-solodki.png', 'capsule' => st('home.collections.card_3.capsule', 'Капсула 03'), 'title' => st('home.collections.card_3.title', 'Солодкі'), 'count' => $collectionCountLabel('solodki', st('home.collections.card_3.count', '26 ароматів')), 'tone' => 'bg-[rgba(250,175,178,0.2)]'],
-        ['key' => 'svigi-citrusovi', 'image' => 'collection-svigi.png', 'capsule' => st('home.collections.card_4.capsule', 'Капсула 04'), 'title' => st('home.collections.card_4.title', 'Свіжі/Цитрусові'), 'count' => $collectionCountLabel('svigi-citrusovi', st('home.collections.card_4.count', '24 аромати')), 'tone' => 'bg-[rgba(191,230,244,0.2)]'],
-        ['key' => 'shkiriani', 'image' => 'collection-shkira.png', 'capsule' => st('home.collections.card_5.capsule', 'Капсула 05'), 'title' => st('home.collections.card_5.title', 'Шкіряні'), 'count' => $collectionCountLabel('shkiriani', st('home.collections.card_5.count', '32 аромати')), 'tone' => 'bg-[rgba(213,182,158,0.2)]'],
-        ['key' => 'derevni', 'image' => 'collection-derevo.png', 'capsule' => st('home.collections.card_6.capsule', 'Капсула 06'), 'title' => st('home.collections.card_6.title', 'Деревні'), 'count' => $collectionCountLabel('derevni', st('home.collections.card_6.count', '26 ароматів')), 'tone' => 'bg-[rgba(208,186,156,0.2)]'],
+    $tones = [
+        'bg-[rgba(250,215,175,0.2)]',
+        'bg-[rgba(250,175,224,0.2)]',
+        'bg-[rgba(250,175,178,0.2)]',
+        'bg-[rgba(191,230,244,0.2)]',
+        'bg-[rgba(213,182,158,0.2)]',
+        'bg-[rgba(208,186,156,0.2)]',
     ];
 @endphp
 
@@ -132,13 +132,13 @@
            min-[640px]:max-[1099px]:gap-x-[17.29px]
            max-sm:z-[1] max-sm:w-full max-sm:grid-cols-1 max-sm:gap-3.5 max-sm:pt-3"
         >
-            @foreach ($perfumeCollections as $collection)
+            @foreach ($collectionCards as $collection)
                 <a
                     class="flex min-w-0 flex-col overflow-hidden border border-[#E8DAD0] bg-white text-[#5B2730]"
                     href="{{ route('collections.show', ['collection' => $collection['key']]) }}"
                 >
-                    <figure class="m-0 aspect-[4/5] {{ $collection['tone'] }}">
-                        <img class="block h-full w-full object-contain" src="{{ asset('vendor/frontend-sevia/images/' . $collection['image']) }}" alt="{{ $collection['title'] }}">
+                    <figure class="m-0 aspect-[4/5] {{ $tones[$loop->index] ?? 'bg-white' }}">
+                        <img class="block h-full w-full {{ str_ends_with($collection['image'], '.webp') ? 'object-cover' : 'object-contain' }}" src="{{ asset('vendor/frontend-sevia/images/' . $collection['image']) }}" alt="{{ $collection['title'] }}">
                     </figure>
 
                     <div
@@ -174,7 +174,7 @@
 
            max-sm:min-h-[19px] max-sm:border-t-0
            max-sm:items-center max-sm:pt-0.5"
-                        >            <span class="text-[14px] font-medium uppercase leading-4 tracking-[2.73px] text-[rgba(91,39,48,0.86)] max-sm:text-[10.5px] max-sm:font-normal max-sm:normal-case max-sm:leading-[13px] max-sm:tracking-normal max-sm:text-[#7A4751]">{{ $collection['count'] }}</span>
+                        >            <span class="text-[14px] font-medium uppercase leading-4 tracking-[2.73px] text-[rgba(91,39,48,0.86)] max-sm:text-[10.5px] max-sm:font-normal max-sm:normal-case max-sm:leading-[13px] max-sm:tracking-normal max-sm:text-[#7A4751]">{{ $collectionCountLabel($collection['key'], '0 ароматів') }}</span>
                             <span
                                 class="text-[22px] leading-[34px] text-[#5B2730]
            min-[640px]:max-[1099px]:text-[20.9px]

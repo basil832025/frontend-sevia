@@ -61,7 +61,8 @@ class SeviaCatalogController extends Controller
             'homeProducts' => $products,
             'liveDiscountProducts' => $discountProducts,
             'instagramPosts' => app(InstagramFeedService::class)->latest(6),
-            'collectionCounts' => $this->collectionCounts($locale),
+            'collectionCards' => $this->collectionCards(),
+            'collectionCounts' => $this->collectionCounts(),
             'showroomContent' => Pages::query()
                 ->where('slug', 'home-showroom')
                 ->where('template', 'home-showroom')
@@ -96,7 +97,7 @@ class SeviaCatalogController extends Controller
                 ->values();
         }
 
-        if ($allProducts->isEmpty() && $rootIds->isEmpty()) {
+        if ($allProducts->isEmpty() && $rootIds->isEmpty() && ! $request->routeIs('collections.show')) {
             $allProducts = $this->fallbackProducts();
         }
 
@@ -129,7 +130,8 @@ class SeviaCatalogController extends Controller
     public function collections()
     {
         return view('front.sevia::collections.index', [
-            'collectionCounts' => $this->collectionCounts(app()->getLocale() ?: 'uk'),
+            'collectionCards' => $this->collectionCards(),
+            'collectionCounts' => $this->collectionCounts(),
         ]);
     }
 
@@ -138,20 +140,22 @@ class SeviaCatalogController extends Controller
         $definition = $this->collectionDefinition($collection);
         abort_unless($definition, 404);
 
-        $locale = app()->getLocale() ?: 'uk';
         $characteristic = Characteristic::query()
             ->where('slug', 'sevia-collections')
             ->with(['values' => fn ($query) => $query->where('is_active', true)])
             ->firstOrFail();
 
         $valueIds = $characteristic->values
-            ->filter(fn ($value): bool => in_array($this->normalizeCollectionName($this->label($value, 'value', $locale)), $definition['aliases'], true))
+            ->filter(fn ($value): bool => in_array($this->normalizeCollectionName($value->getTranslation('value', 'uk')), $definition['aliases'], true))
             ->pluck('id')
             ->map(fn ($id): int => (int) $id)
             ->values()
             ->all();
 
-        abort_if($valueIds === [], 404);
+        // A collection may be published before its characteristic value is seeded.
+        if ($valueIds === []) {
+            $valueIds = [-1];
+        }
 
         $filters = $this->selectedFilters($request);
         $filters[(int) $characteristic->id] = $valueIds;
@@ -159,6 +163,7 @@ class SeviaCatalogController extends Controller
 
         return $this->index($request)->with([
             'collection' => $definition,
+            'otherCollections' => $this->collectionCards(),
             'collectionKey' => $collection,
             'breadcrumbs' => [
                 ['title' => 'Sevia', 'url' => route('home')],
@@ -184,7 +189,7 @@ class SeviaCatalogController extends Controller
             ->filter()
             ->values();
 
-        if ($allProducts->isEmpty() && $rootIds->isEmpty()) {
+        if ($allProducts->isEmpty() && $rootIds->isEmpty() && ! $request->routeIs('collections.show')) {
             $allProducts = $this->fallbackProducts()
                 ->map(fn (array $product): ?array => $this->discoveryProductCard($product))
                 ->filter()
@@ -862,18 +867,30 @@ class SeviaCatalogController extends Controller
         return trim((string) $raw);
     }
 
+    private const COLLECTIONS = [
+        'muskusni' => ['title' => 'Чисті та мускусні', 'capsule' => 'Капсула 01', 'image' => 'collection-muskusni.png', 'aliases' => ['мускусні', 'чисті та мускусні'], 'description' => 'Тихі аромати, які лишаються на светрі, а не заходять у кімнату першими. Білий мускус, кашемірове дерево й амбра — те, що читається як «чисто» і тримається на шкірі весь день.', 'accords' => ['Білий мускус', 'Амбра', 'Кашмір', 'Сандал']],
+        'kvitkovi' => ['title' => 'Квіткові', 'capsule' => 'Капсула 02', 'image' => 'collection-kvitkovi.png', 'aliases' => ['квіткові'], 'description' => 'Квіткові композиції — від легких і прозорих до глибоких, вечірніх.', 'accords' => ['Ірис', 'Жасмин', 'Троянда', 'Півонія']],
+        'solodki' => ['title' => 'Солодкі та гурманські', 'capsule' => 'Капсула 03', 'image' => 'collection-solodki.png', 'aliases' => ['солодкі', 'солодкі та гурманські'], 'description' => 'Теплі гурманські аромати з м’яким, виразним шлейфом.', 'accords' => ['Ваніль', 'Карамель', 'Пудра', 'Боби тонка']],
+        'svigi-citrusovi' => ['title' => 'Свіжі та цитрусові', 'capsule' => 'Капсула 04', 'image' => 'collection-svigi.png', 'aliases' => ['свіжі', 'цитрусові', 'свіжі/цитрусові', 'свіжі та цитрусові'], 'description' => 'Легкі, прозорі композиції для щоденного настрою.', 'accords' => ['Бергамот', 'Лимон', 'Неролі', 'Зелені ноти']],
+        'shkiriani' => ['title' => 'Шкіряні та димні', 'capsule' => 'Капсула 05', 'image' => 'collection-shkira.png', 'aliases' => ['шкіряні', 'шкіряні та димні'], 'description' => 'Характерні аромати з глибиною, фактурою та впізнаваним шлейфом.', 'accords' => ['Шкіра', 'Замша', 'Тютюн', 'Амбра']],
+        'derevni' => ['title' => 'Деревні', 'capsule' => 'Капсула 06', 'image' => 'collection-derevo.png', 'aliases' => ['деревні'], 'description' => 'Теплі й виразні деревні композиції на кожен день і для особливих моментів.', 'accords' => ['Кедр', 'Сандал', 'Ветивер', 'Пачулі']],
+        'fruktovi' => ['title' => 'Фруктові', 'capsule' => 'Капсула 07', 'image' => 'collection-fruktovi.webp', 'aliases' => ['фруктові'], 'description' => 'Соковиті ноти персика й манго поєднуються з ягідною кислинкою та ароматом маракуї.', 'accords' => ['Персик', 'Манго', 'Ягоди', 'Маракуя']],
+        'skhidni' => ['title' => 'Східні та пряні', 'capsule' => 'Капсула 08', 'image' => 'collection-skhidni.webp', 'aliases' => ['східні та пряні'], 'description' => 'Тепла амбра, прянощі та смоли розкриваються на тлі глибоких деревних нот уду.', 'accords' => ['Амбра', 'Спеції', 'Уд', 'Смоли']],
+    ];
+
+    private function collectionCards(): array
+    {
+        $cards = [];
+        foreach (array_keys(self::COLLECTIONS) as $key) {
+            $cards[$key] = ['key' => $key] + $this->collectionDefinition($key);
+        }
+
+        return $cards;
+    }
+
     private function collectionDefinition(string $key): ?array
     {
-        $collections = [
-            'muskusni' => ['title' => 'Мускусні', 'capsule' => 'Капсула 01', 'image' => 'collection-muskusni.png', 'aliases' => ['мускусні'], 'description' => 'Тихі аромати, які лишаються на светрі, а не заходять у кімнату першими. Білий мускус, кашемірове дерево й амбра — те, що читається як «чисто» і тримається на шкірі весь день.', 'accords' => ['Білий мускус', 'Амбра', 'Кашмір', 'Сандал']],
-            'kvitkovi' => ['title' => 'Квіткові', 'capsule' => 'Капсула 02', 'image' => 'collection-kvitkovi.png', 'aliases' => ['квіткові'], 'description' => 'Квіткові композиції — від легких і прозорих до глибоких, вечірніх.', 'accords' => ['Ірис', 'Жасмин', 'Троянда', 'Півонія']],
-            'solodki' => ['title' => 'Солодкі', 'capsule' => 'Капсула 03', 'image' => 'collection-solodki.png', 'aliases' => ['солодкі'], 'description' => 'Теплі гурманські аромати з м’яким, виразним шлейфом.', 'accords' => ['Ваніль', 'Карамель', 'Пудра', 'Боби тонка']],
-            'svigi-citrusovi' => ['title' => 'Свіжі/Цитрусові', 'capsule' => 'Капсула 04', 'image' => 'collection-svigi.png', 'aliases' => ['свіжі', 'цитрусові', 'свіжі/цитрусові'], 'description' => 'Легкі, прозорі композиції для щоденного настрою.', 'accords' => ['Бергамот', 'Лимон', 'Неролі', 'Зелені ноти']],
-            'shkiriani' => ['title' => 'Шкіряні', 'capsule' => 'Капсула 05', 'image' => 'collection-shkira.png', 'aliases' => ['шкіряні'], 'description' => 'Характерні аромати з глибиною, фактурою та впізнаваним шлейфом.', 'accords' => ['Шкіра', 'Замша', 'Тютюн', 'Амбра']],
-            'derevni' => ['title' => 'Деревні', 'capsule' => 'Капсула 06', 'image' => 'collection-derevo.png', 'aliases' => ['деревні'], 'description' => 'Теплі й виразні деревні композиції на кожен день і для особливих моментів.', 'accords' => ['Кедр', 'Сандал', 'Ветивер', 'Пачулі']],
-        ];
-
-        $definition = $collections[$key] ?? null;
+        $definition = self::COLLECTIONS[$key] ?? null;
 
         if ($definition === null) {
             return null;
@@ -892,7 +909,7 @@ class SeviaCatalogController extends Controller
         return $definition;
     }
 
-    private function collectionCounts(string $locale): array
+    private function collectionCounts(): array
     {
         $characteristic = Characteristic::query()
             ->where('slug', 'sevia-collections')
@@ -903,11 +920,11 @@ class SeviaCatalogController extends Controller
             return [];
         }
 
-        return collect(['muskusni', 'kvitkovi', 'solodki', 'svigi-citrusovi', 'shkiriani', 'derevni'])
-            ->mapWithKeys(function (string $key) use ($characteristic, $locale): array {
+        return collect(array_keys(self::COLLECTIONS))
+            ->mapWithKeys(function (string $key) use ($characteristic): array {
                 $definition = $this->collectionDefinition($key);
                 $valueIds = $characteristic->values
-                    ->filter(fn ($value): bool => in_array($this->normalizeCollectionName($this->label($value, 'value', $locale)), $definition['aliases'], true))
+                    ->filter(fn ($value): bool => in_array($this->normalizeCollectionName($value->getTranslation('value', 'uk')), $definition['aliases'], true))
                     ->pluck('id');
 
                 if ($valueIds->isEmpty()) {

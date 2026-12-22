@@ -284,7 +284,12 @@
                                     <p class="m-0 text-[12px] leading-[18px] text-[#A98088]">{{ $notes }}</p>
                                 @endif
 
-                                @if ($selectedBottle)
+                                @if ($selectedBottle && $bottleOptions->count() === 1)
+                                    <p class="mt-2 text-[12.5px] leading-[19px] text-[#5B2730]">
+                                        <em>Флакон</em> {{ $selectedBottle['title'] }}
+                                        <span class="text-[#A98088]">+ {{ $money($itemBottleFee) }}</span>
+                                    </p>
+                                @elseif ($selectedBottle)
                                     <details class="group relative mt-2 w-full max-w-[300px] max-sm:mt-1 max-sm:max-w-none">
                                         <summary class="flex h-[32px] cursor-pointer list-none items-center justify-between border border-[#E8DAD0] bg-white px-2.5 marker:hidden max-sm:h-[38px] max-sm:px-3">
                                             <p class="m-0 flex min-w-0 items-baseline gap-[7px] text-[12.5px] leading-[19px] text-[#5B2730] max-sm:text-[13px] max-sm:leading-5">

@@ -605,16 +605,6 @@
     </section>
 
     @if (! empty($collection))
-        @php
-            $otherCollections = [
-                ['key' => 'muskusni', 'title' => st('collections.muskusni.title', 'Мускусні'), 'image' => 'collection-muskusni.png'],
-                ['key' => 'kvitkovi', 'title' => st('collections.kvitkovi.title', 'Квіткові'), 'image' => 'collection-kvitkovi.png'],
-                ['key' => 'solodki', 'title' => st('collections.solodki.title', 'Солодкі'), 'image' => 'collection-solodki.png'],
-                ['key' => 'svigi-citrusovi', 'title' => st('collections.svigi-citrusovi.title', 'Свіжі/Цитрусові'), 'image' => 'collection-svigi.png'],
-                ['key' => 'shkiriani', 'title' => st('collections.shkiriani.title', 'Шкіряні'), 'image' => 'collection-shkira.png'],
-                ['key' => 'derevni', 'title' => st('collections.derevni.title', 'Деревні'), 'image' => 'collection-derevo.png'],
-            ];
-        @endphp
         <section class="border-t border-[#EFE4D9] bg-white px-5 py-14 sm:px-[68px] sm:py-[88px]">
             <div class="mx-auto w-full max-w-[1304px]">
                 <p class="m-0 text-[11px] font-medium uppercase tracking-[2.5px] text-[#A98088]">{{ st('collections.other.eyebrow', 'Далі') }}</p>
