@@ -82,7 +82,7 @@
         ]);
     };
     $mobileTabs = [
-        ['label' => st('catalog.tabs.all', 'Усі'), 'url' => $mobileTabUrl(null), 'active' => ! ($saleOnly ?? false) && $selectedGenderIds === []],
+        ['label' => st('catalog.tabs.all', 'Усі'), 'url' => ($saleOnly ?? false) ? route('catalog.index') : $mobileTabUrl(null), 'active' => ! ($saleOnly ?? false) && $selectedGenderIds === []],
         ['label' => st('catalog.tabs.women', 'Жіночі'), 'url' => $mobileTabUrl($genderValueId(['жіноч', 'women', 'female'])), 'active' => in_array($genderValueId(['жіноч', 'women', 'female']), $selectedGenderIds, true)],
         ['label' => st('catalog.tabs.men', 'Чоловічі'), 'url' => $mobileTabUrl($genderValueId(['чоловіч', 'men', 'male'])), 'active' => in_array($genderValueId(['чоловіч', 'men', 'male']), $selectedGenderIds, true)],
         ['label' => st('catalog.tabs.unisex', 'Унісекс'), 'url' => $mobileTabUrl($genderValueId(['унісекс', 'unisex'])), 'active' => in_array($genderValueId(['унісекс', 'unisex']), $selectedGenderIds, true)],

@@ -177,7 +177,7 @@
                         <span class="text-[16px] leading-[19px] text-[#A98088]">›</span>
                     </a>
                 @endforeach
-                <a class="flex h-[62px] w-full items-center justify-between border-y border-[#E8DAD0] px-5 py-[17px]" href="#about">
+                <a class="flex h-[62px] w-full items-center justify-between border-y border-[#E8DAD0] px-5 py-[17px]" href="{{ route('about') }}">
                      <span class="font-cormorant text-[23px] font-medium leading-7 text-[#5B2730]">{{ $headerText('about', 'Про нас') }}</span>
                     <span class="text-[16px] leading-[19px] text-[#A98088]">›</span>
                 </a>
