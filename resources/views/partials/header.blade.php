@@ -3,12 +3,6 @@
     $cartQty = (int) ($cartInfo['qty'] ?? 0);
     $headerClientUrl = auth()->check() ? route('account.overview') : route('auth.phone');
     $headerText = static fn (string $key, string $default): string => st("header.$key", $default);
-    $contactContent = \App\Models\Pages::query()
-        ->where('slug', 'contacts')
-        ->where('status', 'published')
-        ->first()?->content ?? [];
-    $contactPhone = trim((string) data_get($contactContent, 'phone')) ?: '+38 (063) 000 00 00';
-    $contactPhoneNumber = preg_replace('/[^+0-9]/', '', $contactPhone);
     $contactEmail = trim((string) data_get($contactContent, 'email')) ?: 'hello@sevia.ua';
     $viberUrl = trim((string) data_get($contactContent, 'viber'));
     if (! preg_match('~\A(?:https://[^\s]+|viber://chat\?number=(?:\+|%2[Bb])?[0-9]+)\z~', $viberUrl)) {

@@ -73,6 +73,14 @@
 </head>
 <body class="site-body {{ request()->routeIs('auth.phone', 'checkout', 'checkout.*', 'cart.page') ? 'site-body--checkout' : '' }}">
     <div class="site-page">
+        @php
+            $contactContent = \App\Models\Pages::query()
+                ->where('slug', 'contacts')
+                ->where('status', 'published')
+                ->first()?->content ?? [];
+            $contactPhone = trim((string) data_get($contactContent, 'phone')) ?: '+38 (063) 000 00 00';
+            $contactPhoneNumber = preg_replace('/[^+0-9]/', '', $contactPhone);
+        @endphp
         @include('front.sevia::partials.header')
 
         <main class="site-main">

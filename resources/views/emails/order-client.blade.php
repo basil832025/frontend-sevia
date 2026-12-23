@@ -1,5 +1,6 @@
 @php
     $emailText = static fn (string $key, string $default): string => st("emails.$key", $default);
+    $order->items->loadMissing('product.parent');
     $number = $order->number ?? $order->id;
     $name = trim((string) $order->clients?->name);
     $details = route('account.orders.show', ['order' => $order->id]);
@@ -66,16 +67,37 @@
         <h2 style="margin:0 0 12px;font:normal 23px Georgia,serif">Ваше замовлення</h2>
         <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#43242b">
             @foreach ($order->items as $item)
+                @php
+                    $product = $item->product;
+                    $root = $product?->parent ?? $product;
+                    $isBottle = data_get($item->meta, 'line_type') === 'bottle';
+                    $title = ($isBottle ? data_get($item->meta, 'bottle_title') : null)
+                        ?: ($product?->display_title ?: '�����');
+                    $link = ! $isBottle && $root?->slug
+                        ? route('product.show', ['product' => $root->slug])
+                        : route('catalog.index');
+                    $image = $product?->main_image_small ?: $root?->main_image_small
+                        ?: $product?->main_image ?: $root?->main_image;
+                    if ($image) {
+                        $image = asset(str_starts_with($image, '/') || preg_match('~^https?://~i', $image)
+                            ? $image : 'storage/'.$image);
+                    }
+                @endphp
                 <tr>
-                    <td style="padding:10px 0">{{ data_get($item->meta, 'bottle_title') && data_get($item->meta, 'line_type') === 'bottle' ? data_get($item->meta, 'bottle_title') : ($item->product?->display_title ?: 'Товар') }}</td>
+                    <td width="52" valign="middle" style="padding:6px 8px 6px 0">
+                        @if ($image)
+                            <a href="{{ $link }}"><img src="{{ $image }}" width="44" alt="{{ $title }}" style="display:block;width:44px;height:auto;border:0"></a>
+                        @endif
+                    </td>
+                    <td style="padding:10px 0"><a href="{{ $link }}" style="color:#43242b;text-decoration:underline">{{ $title }}</a></td>
                     <td align="right" style="padding:10px;white-space:nowrap">× {{ (int) $item->qty }}</td>
                     <td align="right" style="white-space:nowrap">{{ $money($item->qty * $item->unit_price) }}</td>
                 </tr>
             @endforeach
             @if ($order->discount_total > 0)
-                <tr><td colspan="2">Знижка</td><td align="right">−{{ $money($order->discount_total) }}</td></tr>
+                <tr><td colspan="3">Знижка</td><td align="right">−{{ $money($order->discount_total) }}</td></tr>
             @endif
-            <tr><td colspan="2" style="border-top:1px solid #d9b3ad;padding-top:14px"><strong>Разом</strong></td>
+            <tr><td colspan="3" style="border-top:1px solid #d9b3ad;padding-top:14px"><strong>Разом</strong></td>
                 <td align="right" style="border-top:1px solid #d9b3ad;padding-top:14px;white-space:nowrap"><strong>{{ $money($order->grand_total) }}</strong></td></tr>
         </table>
     </td></tr>

@@ -44,7 +44,7 @@
                     <img class="block h-[169px] w-[175px] object-contain max-sm:h-[72px] max-sm:w-[74px]" src="{{ asset('vendor/frontend-sevia/images/logo.png') }}" alt="Sevia" width="175" height="169">
                 </a>
                 <p class="mt-2 max-w-[270px] font-cormorant text-[16.6px] italic leading-[25px] text-[#7A4751] max-sm:mt-3 max-sm:max-w-none max-sm:font-sans max-sm:text-[12px] max-sm:not-italic max-sm:leading-[18px]">{{ $footerText('description', 'Сертифікований магазин нішевих та люксових парфумів на розпив в Україні.') }}</p>
-                <a class="mt-2 inline-block font-cormorant text-[22px] font-bold leading-[28px] text-[#5B2730] max-sm:mt-3 max-sm:text-[24px] max-sm:leading-8" href="tel:+380671234567">+380 67 123 45 67</a>
+                <a class="mt-2 inline-block font-cormorant text-[22px] font-bold leading-[28px] text-[#5B2730] max-sm:mt-3 max-sm:text-[24px] max-sm:leading-8" href="tel:{{ $contactPhoneNumber }}">{{ $contactPhone }}</a>
             </div>
 
             @foreach ($footerMenuGroups as $footerGroup)
