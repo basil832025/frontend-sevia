@@ -15,6 +15,16 @@
             width: calc(100% - 64px);
         }
     }
+    @media (max-width: 639.98px) {
+        .home-discount-price {
+            flex-wrap: wrap;
+            row-gap: 0;
+        }
+
+        .home-discount-price-volume {
+            flex-basis: 100%;
+        }
+    }
 </style>
 
 <section
@@ -216,11 +226,11 @@
                     <h3 class="m-0 min-h-[46px] font-cormorant text-[19.7px] font-medium leading-[23px] text-[#5B2730] max-sm:mt-[5px] max-sm:min-h-[40px] max-sm:text-[17px] max-sm:leading-5">{{ $product['name'] }}</h3>
                     <p class="m-0 min-h-[38px] max-h-[38px] overflow-hidden pt-0.5 text-[12px] font-light leading-[18px] text-[#7A4751] max-sm:mt-[5px] max-sm:h-[11px] max-sm:min-h-[11px] max-sm:max-h-[11px] max-sm:truncate max-sm:p-0 max-sm:text-[9px] max-sm:font-normal max-sm:leading-[11px] max-sm:text-[#A98088]">{{ $product['notes'] }}</p>
 
-                    <div class="relative z-10 mt-auto flex h-[47px] items-center justify-between border-t border-[#EFE4D9] bg-[#FDFBF8] pt-3 max-sm:mt-0 max-sm:h-[47px] max-sm:border-t max-sm:border-[#E8DAD0] max-sm:bg-white max-sm:pt-3">
-                        <p class="m-0 flex items-end gap-[5px]">
+                    <div class="relative z-10 mt-auto flex h-[47px] items-center justify-between border-t border-[#EFE4D9] bg-[#FDFBF8] pt-3 max-sm:mt-0 max-sm:h-auto max-sm:border-t max-sm:border-[#E8DAD0] max-sm:bg-white max-sm:pt-3">
+                        <p class="home-discount-price m-0 flex items-end gap-[5px]">
                             <span class="text-[15px] font-semibold leading-[23px] text-[#5B2730] max-sm:text-[13.5px] max-sm:leading-4 max-sm:text-[#B03B45]">{{ $defaultVolume['price_label'] }}</span>
                             <span class="text-[12px] leading-[19px] text-[#A98088] line-through max-sm:text-[9px] max-sm:leading-[11px] max-sm:text-[#C9A9B0]">{{ $defaultVolume['old_price_label'] }}</span>
-                            <span class="text-[10.5px] leading-4 text-[#A98088] max-sm:hidden">/ {{ $defaultVolume['label'] }}</span>
+                            <span class="home-discount-price-volume text-[10.5px] leading-4 text-[#7A4751]">за {{ $defaultVolume['label'] }}</span>
                         </p>
                         <a
                             class="flex size-9 items-center justify-center rounded-full border border-[#E8DAD0] bg-white text-[#5B2730] max-sm:size-7"
