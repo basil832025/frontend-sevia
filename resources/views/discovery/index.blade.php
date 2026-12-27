@@ -70,7 +70,6 @@
                     @foreach ([
                         $discoveryText('benefit_choose', 'Обери будь-які 5 ароматів зі списку'),
                         $discoveryText('benefit_discount', 'Знижка -15% застосовується до всього сету автоматично'),
-                        $discoveryText('benefit_return', 'Повернися за повним флаконом і отримай ще -10%'),
                     ] as $step)
                         <li class="grid grid-cols-[56px_minmax(0,1fr)] gap-3.5 border-t border-[#E8DAD0] py-[13px] last:border-b">
                             <span class="text-[#8A5D66]">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>

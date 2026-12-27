@@ -522,6 +522,11 @@ class SeviaCatalogController extends Controller
                             ];
                         })
                         ->filter()
+                        ->when($role === 'aroma', function (Collection $values) use ($locale): Collection {
+                            $collator = new \Collator($locale);
+
+                            return $values->sortBy(fn (array $value) => $collator->getSortKey($value['title']), SORT_STRING);
+                        })
                         ->values(),
                 ];
             })
