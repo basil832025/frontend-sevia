@@ -57,7 +57,7 @@
             <span class="font-cormorant font-semibold text-[#7A4751]">{{ $discoveryText('breadcrumb_current', 'Discovery 5×3 мл') }}</span>
         </nav>
         <section class="border-b border-[#E8DAD0] bg-white px-5 py-9 sm:px-[64px] sm:pb-10 sm:pt-12">
-            <div class="mx-auto grid w-full max-w-[1312px] gap-8 lg:grid-cols-[minmax(0,752px)_480px] lg:gap-20">
+            <div class="mx-auto grid w-full max-w-[1312px] items-center gap-8 lg:grid-cols-[minmax(0,752px)_480px] lg:gap-20">
                 <div>
                     <p class="m-0 text-[10.5px] font-medium uppercase leading-4 tracking-[1.89px] text-[#A98088]">{{ $discoveryText('eyebrow', 'Discovery · парфумерний щоденник') }}</p>
                     <h1 class="m-0 mt-3 font-cormorant text-[42px] font-semibold leading-[44px] text-[#5B2730] sm:text-[52px] sm:leading-[55px]">{{ $discoveryText('hero_title', 'Збери свій сет 5×3 мл') }}</h1>
