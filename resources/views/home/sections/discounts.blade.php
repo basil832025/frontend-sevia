@@ -140,7 +140,7 @@
            min-[640px]:max-[1099px]:tracking-[1.482px]
 
            max-sm:hidden"
-                href="#"
+                href="{{ route('sale.index') }}"
             >
                 {{ st('home.discounts.cta', 'Переглянути знижки') }}
             </a>
@@ -233,7 +233,7 @@
         @endforeach
     </div>
 
-    <a class="mt-5 hidden text-center text-[11px] font-medium uppercase leading-none tracking-[1.4px] text-[#7A4751] max-sm:inline-flex max-sm:items-center max-sm:justify-center max-sm:gap-1.5" href="#">
+    <a class="mt-5 hidden text-center text-[11px] font-medium uppercase leading-none tracking-[1.4px] text-[#7A4751] max-sm:inline-flex max-sm:items-center max-sm:justify-center max-sm:gap-1.5" href="{{ route('sale.index') }}">
         <span>{{ st('home.discounts.all_cta', 'Усі знижки') }}</span>
         <span aria-hidden="true">→</span>
     </a>
