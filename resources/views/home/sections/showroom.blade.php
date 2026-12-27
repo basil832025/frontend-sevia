@@ -20,6 +20,17 @@
     };
 @endphp
 
+<style>
+    /* Reserve the main photo width and a 32px gap inside the showroom container. */
+    @media (min-width: 1100px) {
+        .sevia-showroom-copy { max-width: calc(100% - 488px); }
+    }
+    @media (min-width: 1600px) {
+        .sevia-showroom-copy { max-width: calc(100% - 628px); }
+    }
+    .sevia-showroom-copy blockquote { overflow-wrap: anywhere; }
+</style>
+
 <section
     class="
         relative
@@ -126,7 +137,7 @@
                 top-[67.08px]
                 flex
                 h-[800.72px]
-                w-[778px]
+                sevia-showroom-copy w-[778px]
                 flex-col
                 items-start
                 gap-[53px]
@@ -150,7 +161,7 @@
             <div
                 class="
                     flex
-                    w-[765.24px]
+                    w-[765.24px] max-w-full
                     flex-col
                     items-center
                     gap-7
