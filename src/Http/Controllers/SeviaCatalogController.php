@@ -63,6 +63,11 @@ class SeviaCatalogController extends Controller
             'instagramPosts' => app(InstagramFeedService::class)->latest(6),
             'collectionCards' => $this->collectionCards(),
             'collectionCounts' => $this->collectionCounts(),
+            'discoveryContent' => Pages::query()
+                ->where('slug', 'home-discovery')
+                ->where('template', 'home-discovery')
+                ->where('status', 'published')
+                ->first()?->content ?? [],
             'showroomContent' => Pages::query()
                 ->where('slug', 'home-showroom')
                 ->where('template', 'home-showroom')

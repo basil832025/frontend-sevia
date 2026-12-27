@@ -7,7 +7,7 @@
     @include('front.sevia::home.sections.summer-bestsellers')
     @include('front.sevia::home.sections.collections')
     @include('front.sevia::home.sections.discounts')
-    @include('front.sevia::home.sections.discovery-set')
+    @include('front.sevia::page-templates.home-discovery.template', ['content' => $discoveryContent])
     @include('front.sevia::page-templates.home-showroom.template', ['content' => $showroomContent])
     @include('front.sevia::home.sections.instagram')
 @endsection
