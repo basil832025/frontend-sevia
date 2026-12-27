@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('vendor/frontend-sevia/favicon-16x16.png') }}?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('vendor/frontend-sevia/favicon.png') }}?v=2">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('vendor/frontend-sevia/favicon.svg') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('vendor/frontend-sevia/apple-touch-icon.png') }}?v=2">
     <title>@yield('title', 'Sevia')</title>
     <meta name="description" content="@yield('meta_description', 'Sevia perfume storefront')">
     <script>
