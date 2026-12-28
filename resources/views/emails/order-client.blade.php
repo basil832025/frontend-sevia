@@ -73,6 +73,9 @@
                     $isBottle = data_get($item->meta, 'line_type') === 'bottle';
                     $title = ($isBottle ? data_get($item->meta, 'bottle_title') : null)
                         ?: ($product?->display_title ?: 'Товар');
+                    if ($box = data_get($item->meta, 'discovery_box')) {
+                        $title .= ' + '.$box['label'].' ('.$money($box['paid']).')';
+                    }
                     $link = ! $isBottle && $root?->slug
                         ? route('product.show', ['product' => $root->slug])
                         : route('catalog.index');

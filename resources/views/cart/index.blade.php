@@ -61,12 +61,16 @@
         ->map(function ($setItems, string $setId) {
             $setItems = collect($setItems)->values();
             $qty = max(1, (int) $setItems->min('qty'));
-            $originalTotal = $setItems->sum(fn (array $item): float => (float) data_get($item, 'meta.discovery_original_price', $item['price'] ?? 0) * (int) ($item['qty'] ?? 1));
+            $box = $setItems->pluck('meta.discovery_box')->filter()->first();
+            $originalTotal = ($box['price'] ?? 0) * $qty + $setItems->sum(fn (array $item): float => (float) data_get($item, 'meta.discovery_original_price', $item['price'] ?? 0) * (int) ($item['qty'] ?? 1));
             $discountedTotal = $setItems->sum(fn (array $item): float => (float) ($item['subtotal'] ?? 0));
 
             return [
                 'id' => $setId,
                 'items' => $setItems,
+                'box' => $box,
+                'volume' => data_get($setItems->first(), 'meta.volume', '3 мл'),
+                'percent' => data_get($setItems->first(), 'meta.discovery_discount', 15),
                 'qty' => $qty,
                 'original_total' => $originalTotal,
                 'discounted_total' => $discountedTotal,
@@ -87,6 +91,44 @@
 
 @section('content')
     <style>
+        @media (max-width: 639px) {
+            .cart-set-header {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                gap: 12px;
+            }
+            .cart-set-info {
+                grid-column: 1 / -1;
+                padding-bottom: 12px;
+                border-bottom: 1px solid #F0E6DE;
+            }
+            .cart-set-info > :first-child {
+                padding-right: 32px;
+            }
+            .cart-set-header [data-cart-remove-form] {
+                position: absolute;
+                top: 9px;
+                right: 10px;
+            }
+            .cart-set-packaging {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 4px 12px;
+                font-size: 13px;
+                line-height: 18px;
+                overflow-wrap: anywhere;
+            }
+            .cart-set-packaging > :last-child {
+                margin-left: auto;
+                white-space: nowrap;
+            }
+        }
+        @media (min-width: 640px) {
+            .cart-set-packaging > :last-child::before {
+                content: ' · ';
+            }
+        }
         @media (min-width: 640px) and (max-width: 1279px) {
             .cart-product-row {
                 display: grid;
@@ -133,9 +175,11 @@
                         <path d="M2.8 7.5H12.2M8.4 3.3L12.2 7.5L8.4 11.7" stroke="#FFF8F4" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </a>
-                <a class="flex min-h-[52px] flex-1 items-center justify-center border border-[#5B2730] px-10 text-[11.5px] font-medium uppercase leading-[17px] tracking-[1.84px] text-[#5B2730]" href="{{ route('discovery-53') }}">
-                    {{ $cartText('discovery_offer', 'Discovery 5x3 мл') }}
+                @if (\App\Services\Discovery::available())
+                    <a class="flex min-h-[52px] flex-1 items-center justify-center border border-[#5B2730] px-10 text-[11.5px] font-medium uppercase leading-[17px] tracking-[1.84px] text-[#5B2730]" href="{{ route('discovery-53') }}">
+                    {{ \App\Services\Discovery::text($cartText('discovery_offer', 'Discovery 5x3 мл')) }}
                 </a>
+                @endif
             </div>
         </section>
     @else
@@ -152,14 +196,19 @@
             <div>
                 @foreach ($discoverySetGroups as $set)
                     <article class="mb-[22px] border border-[#E8DAD0] bg-white">
-                        <header class="relative z-20 flex min-h-[105px] items-center gap-[22px] px-[22px] py-[17px] max-sm:min-h-0 max-sm:flex-wrap max-sm:gap-4 max-sm:px-4 max-sm:py-4">
-                            <div class="min-w-0 flex-1">
+                        <header class="cart-set-header relative z-20 flex min-h-[105px] items-center gap-[22px] px-[22px] py-[17px] max-sm:min-h-0 max-sm:px-4 max-sm:py-4">
+                            <div class="cart-set-info min-w-0 flex-1">
                                 <div class="flex items-center gap-2.5">
-                                    <p class="m-0 text-[10px] uppercase leading-[15px] tracking-[1.5px] text-[#7A4751]">Discovery 5×3</p>
-                                    <span class="inline-flex h-[19px] items-center bg-[#5B2730] px-[7px] text-[9.5px] uppercase leading-[14px] tracking-[0.95px] text-[#FFF8F4]">15%</span>
+                                    <p class="m-0 text-[10px] uppercase leading-[15px] tracking-[1.5px] text-[#7A4751]">Discovery {{ $set['items']->count() }}×{{ $set['volume'] }}</p>
+                                    <span class="inline-flex h-[19px] items-center bg-[#5B2730] px-[7px] text-[9.5px] uppercase leading-[14px] tracking-[0.95px] text-[#FFF8F4]">{{ $set['percent'] }}%</span>
                                 </div>
                                 <h2 class="m-0 mt-1 font-cormorant text-[21px] font-medium leading-6 text-[#5B2730]">{{ $cartText('my_set', 'Мій сет') }}</h2>
-                                <p class="m-0 mt-1 text-[12px] leading-[18px] text-[#7A4751]">{{ $cartText('set_hint', 'Пʼять ароматів по 3 мл · атомайзери в комплекті') }}</p>
+                                <p class="m-0 mt-1 text-[12px] leading-[18px] text-[#7A4751]">{{ $set['items']->count() }} × {{ $set['volume'] }} · атомайзери в комплекті</p>
+                                @if ($set['box'])
+                                    <p class="cart-set-packaging mt-2 text-sm">
+                                        <span>Пакування · {{ $set['box']['label'] }}</span><span>{{ $money($set['box']['paid']) }} × {{ $set['qty'] }}</span>
+                                    </p>
+                                @endif
                             </div>
 
                             <form class="flex h-[30px] items-center border border-[#E8DAD0]" method="POST" action="{{ route('cart.discovery-set.quantity') }}">
@@ -194,7 +243,7 @@
                             </form>
                         </header>
 
-                        <div class="relative z-0 grid grid-cols-5 border-y border-[#E8DAD0] bg-[#FBF4F0] max-sm:grid-cols-1">
+                        <div class="relative z-0 grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] border-y border-[#E8DAD0] bg-[#FBF4F0] max-sm:grid-cols-1">
                             @foreach ($set['items'] as $setItem)
                                 @php
                                     $setMeta = is_array($setItem['meta'] ?? null) ? $setItem['meta'] : [];
@@ -227,7 +276,9 @@
                                 <span class="grid size-[13px] place-items-center rounded-full border border-[#457A5C] text-[9px]">✓</span>
                                 Сет дешевший на {{ $money($set['discount']) }}, ніж ті самі аромати окремо
                             </p>
-                            <a class="text-[13px] leading-5 text-[#7A4751]" href="{{ route('discovery-53', ['edit_set' => $set['id']]) }}">Змінити склад</a>
+                            @if (\App\Services\Discovery::available())
+                                <a class="text-[13px] leading-5 text-[#7A4751]" href="{{ route('discovery-53', ['edit_set' => $set['id']]) }}">Змінити склад</a>
+                @endif
                         </footer>
                     </article>
                 @endforeach
@@ -428,11 +479,11 @@
                         </div>
                         @if ($discoverySetGroups->isNotEmpty())
                             <div class="flex justify-between py-[5.5px]">
-                                <dt class="text-[#7A4751]">Discovery 5×3 · сет</dt>
+                                <dt class="text-[#7A4751]">Сети Discovery</dt>
                                 <dd class="m-0 text-[#5B2730]">{{ $money($discoveryOriginalTotal) }}</dd>
                             </div>
                             <div class="flex justify-between py-[5.5px]">
-                                <dt class="text-[#7A4751]">Знижка на сет · 15%</dt>
+                                <dt class="text-[#7A4751]">Знижка Discovery</dt>
                                 <dd class="m-0 text-[#4D8566]">- {{ $money($discoveryDiscountTotal) }}</dd>
                             </div>
                         @endif

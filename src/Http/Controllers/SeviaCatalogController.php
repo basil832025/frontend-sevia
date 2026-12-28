@@ -8,6 +8,7 @@ use App\Models\Shop\Characteristic;
 use App\Models\Shop\Product;
 use App\Models\Shop\ProductCategory;
 use App\Services\CartService;
+use App\Services\Discovery;
 use App\Services\InstagramFeedService;
 use App\Support\GuestFavoritesStore;
 use Illuminate\Support\Facades\Auth;
@@ -180,6 +181,7 @@ class SeviaCatalogController extends Controller
 
     public function discovery(Request $request)
     {
+        abort_unless(Discovery::available(), 404);
         $locale = app()->getLocale() ?: 'uk';
         $perPage = 24;
         $baseQuery = $this->baseQuery();
@@ -210,7 +212,7 @@ class SeviaCatalogController extends Controller
         return view('front.sevia::discovery.index', [
             'breadcrumbs' => [
                 ['title' => 'Sevia', 'url' => route('home')],
-                ['title' => 'Discovery 5x3', 'url' => null],
+                ['title' => Discovery::text('Discovery 5x3'), 'url' => null],
             ],
             'filterGroups' => $filterGroups,
             'selectedFilters' => $selectedFilters,
@@ -231,6 +233,7 @@ class SeviaCatalogController extends Controller
 
     public function discoveryCount(Request $request)
     {
+        abort_unless(Discovery::available(), 404);
         $locale = app()->getLocale() ?: 'uk';
         $selectedFilters = $this->selectedFilters($request);
 
@@ -651,6 +654,7 @@ class SeviaCatalogController extends Controller
 
         return [
             'id' => (int) $product->id,
+            'brand_id' => ($product->mainCategory ?: $product->categories?->first())?->id,
             'sku' => (string) ($product->sku ?? ''),
             'brand' => $brand,
             'name' => $name,
@@ -676,12 +680,24 @@ class SeviaCatalogController extends Controller
         ];
     }
 
-    private function discoveryProductCard(array $product): ?array
+    public function discoveryCards(array $ids, ?int $volume = null): Collection
     {
-        $volume = collect($product['volumes'] ?? [])
-            ->first(fn (array $option): bool => (int) preg_replace('/\D+/', '', (string) ($option['label'] ?? '')) === 3);
+        $roots = Product::query()->whereKey($ids)->get()->map(fn ($p) => $p->parent_id ?: $p->id);
+        return $this->filteredProducts($this->baseQuery()->whereKey($roots->all()), new Request(), app()->getLocale(), [])
+            ->map(fn ($card) => $this->discoveryProductCard($card, $volume))->filter()->keyBy('id');
+    }
 
-        if (! $volume || (int) ($volume['id'] ?? 0) <= 0) {
+    private function discoveryProductCard(array $product, ?int $amount = null): ?array
+    {
+        $settings = Discovery::settings();
+        if (in_array($product['id'], $settings['products']) || in_array($product['brand_id'] ?? null, $settings['brands'])) {
+            return null;
+        }
+        $amount ??= (int) $settings['volume'];
+        $volume = collect($product['volumes'] ?? [])
+            ->first(fn (array $option): bool => (int) preg_replace('/\D+/', '', (string) ($option['label'] ?? '')) === $amount);
+
+        if (! $volume || in_array($volume['id'], $settings['products']) || (int) ($volume['id'] ?? 0) <= 0) {
             return null;
         }
 
@@ -724,7 +740,8 @@ class SeviaCatalogController extends Controller
 
                 return [
                     'productId' => (int) ($item['product_id'] ?? 0),
-                    'rootId' => (int) ($item['product_id'] ?? 0),
+                    'rootId' => (int) ($meta['discovery_root'] ?? $item['product_id'] ?? 0),
+                    'box' => data_get($meta, 'discovery_box.key'),
                     'title' => $name,
                     'brand' => $brand,
                     'image' => (string) ($item['image'] ?? ''),

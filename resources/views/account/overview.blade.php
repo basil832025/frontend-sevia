@@ -98,7 +98,7 @@
                     </div>
                     <div class="px-6 py-[22px] max-sm:min-h-[79px] max-sm:border max-sm:border-[#E8DAD0] max-sm:p-4">
                         <div class="font-cormorant text-[36px] font-medium leading-none tracking-[-0.36px] text-[#5B2730] max-sm:text-[26px] max-sm:leading-[31px]">{{ $discoveryCount }}</div>
-                        <div class="mt-1.5 text-[11px] font-semibold uppercase leading-[17px] tracking-[2.42px] text-[#A98088] max-sm:text-[10.5px] max-sm:font-normal max-sm:leading-[13px] max-sm:tracking-[0.6px]">Discovery 5×3</div>
+                        <div class="mt-1.5 text-[11px] font-semibold uppercase leading-[17px] tracking-[2.42px] text-[#A98088] max-sm:text-[10.5px] max-sm:font-normal max-sm:leading-[13px] max-sm:tracking-[0.6px]">{{ \App\Services\Discovery::text('Discovery 5×3') }}</div>
                     </div>
                 </section>
 

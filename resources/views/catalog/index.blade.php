@@ -620,11 +620,13 @@
                 </div>
             </div>
         </section>
+        @if (\App\Services\Discovery::available())
         <section class="bg-[#F8EDE7] px-5 py-10 sm:px-[68px] sm:py-14">
             <div class="mx-auto grid w-full max-w-[900px] grid-cols-[150px_minmax(0,1fr)] items-center gap-7">
-                <img class="w-full" src="{{ asset('vendor/frontend-sevia/images/discovery-band.png') }}" alt="{{ st('collections.discovery.alt', 'Discovery 5×3') }}">
-                <div><p class="m-0 text-[11px] uppercase tracking-[2px] text-[#A98088]">{{ st('collections.discovery.eyebrow', 'Discovery 5×3') }}</p><h2 class="m-0 mt-2 font-cormorant text-[32px] leading-none text-[#5B2730]">{{ st('collections.discovery.title', 'П’ять ароматів капсули по 3 мл — −15%') }}</h2><a class="mt-5 inline-flex border-b border-[#5B2730] pb-1 text-[12px] uppercase tracking-[1.5px] text-[#5B2730]" href="{{ route('discovery-53') }}">{{ st('collections.discovery.cta', 'Зібрати сет →') }}</a></div>
+                <img class="w-full" src="{{ asset('vendor/frontend-sevia/images/discovery-band.png') }}" alt="{{ \App\Services\Discovery::text(st('collections.discovery.alt', 'Discovery 5×3')) }}">
+                <div><p class="m-0 text-[11px] uppercase tracking-[2px] text-[#A98088]">{{ \App\Services\Discovery::text(st('collections.discovery.eyebrow', 'Discovery 5×3')) }}</p><h2 class="m-0 mt-2 font-cormorant text-[32px] leading-none text-[#5B2730]">{{ \App\Services\Discovery::text(st('collections.discovery.title', 'П’ять ароматів капсули по 3 мл — −15%')) }}</h2><a class="mt-5 inline-flex border-b border-[#5B2730] pb-1 text-[12px] uppercase tracking-[1.5px] text-[#5B2730]" href="{{ route('discovery-53') }}">{{ \App\Services\Discovery::text(st('collections.discovery.cta', 'Зібрати сет →')) }}</a></div>
             </div>
         </section>
+        @endif
     @endif
 @endsection

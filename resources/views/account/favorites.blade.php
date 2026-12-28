@@ -47,7 +47,9 @@
                         <p class="m-0 max-w-[483px] pb-10 text-[16px] leading-[25px] text-[#7A4751] max-sm:text-[14px] max-sm:leading-5">{{ st('account.favorites.empty_text', 'Натискай ♥ на картці товару — і він зʼявиться тут. Зручно тримати поруч те, що ще обмірковуєш, поки не визрів вибір.') }}</p>
                         <div class="flex flex-wrap items-start justify-center gap-3">
                             <a class="inline-flex h-[50px] w-[160px] items-center justify-center bg-[#5B2730] px-7 text-[13px] font-medium uppercase leading-5 tracking-[1.56px] text-[#FDFBF8] no-underline" href="{{ route('catalog.index') }}">{{ st('account.favorites.to_catalog', 'До каталогу') }}</a>
-                            <a class="inline-flex h-[50px] w-[221px] items-center justify-center px-0 text-[13px] font-medium uppercase leading-5 tracking-[2.34px] text-[#5B2730] no-underline" href="{{ route('discovery-53') }}">{{ st('account.favorites.discovery_cta', 'Зібрати Discovery 53') }} →</a>
+                            @if (\App\Services\Discovery::available())
+                            <a class="inline-flex h-[50px] w-[221px] items-center justify-center px-0 text-[13px] font-medium uppercase leading-5 tracking-[2.34px] text-[#5B2730] no-underline" href="{{ route('discovery-53') }}">{{ st('account.favorites.discovery_cta', 'Зібрати Discovery') }} →</a>
+                            @endif
                         </div>
                         </div>
                         <div class="hidden w-full flex-col items-center gap-4 max-sm:flex">

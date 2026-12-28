@@ -2653,7 +2653,27 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
     if (!root) return;
 
     const maxItems = Number.parseInt(root.dataset.setSize || '5', 10) || 5;
-    const storageKey = 'sevia.discovery53.selection';
+    const percent = Number(root.dataset.percent ?? 15);
+    const duplicates = root.dataset.duplicates === '1';
+    const packaging = root.querySelector('[data-packaging]');
+    const boxForm = packaging?.querySelector('form');
+    const storageKey = 'sevia.discovery53.selection.' + maxItems + '.' + root.dataset.volume;
+    const discountedTotal = () => selected.reduce((sum, item) =>
+        sum + Math.round(Math.round(item.price * 100) * (100 - percent) / 100 + 1e-8) / 100, 0);
+    const updateBox = () => {
+        if (!boxForm) return;
+        const choice = boxForm.querySelector(':checked');
+        const photo = choice?.closest('article')?.querySelector('[data-preview]');
+        if (photo && choice.dataset.photo) {
+            photo.href = choice.dataset.photo;
+            photo.querySelector('img').src = choice.dataset.photo;
+        }
+        const amount = Number(choice?.dataset.price || 0);
+        boxForm.querySelector('[data-box-summary]').textContent =
+            'Аромати ' + money(discountedTotal()) + ' · Пакування ' + money(amount) + ' · Разом ' + money(discountedTotal() + amount);
+    };
+    boxForm?.addEventListener('change', updateBox);
+    boxForm?.querySelector('[data-box-close]').addEventListener('click', () => packaging.close());
     const cards = [...root.querySelectorAll('[data-discovery-card]')];
     const title = root.querySelector('[data-discovery-title]');
     const bar = root.querySelector('[data-discovery-bar]');
@@ -2670,11 +2690,11 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
     const editSetId = root.dataset.editSetId || '';
     let selected = [];
 
-    const money = (value) => `${Math.round(Number(value) || 0).toLocaleString('uk-UA')} ₴`;
+    const money = (value) => Number(value || 0).toLocaleString('uk-UA', {maximumFractionDigits: 2}) + ' ₴';
     const selectedIds = () => new Set(selected.map((item) => String(item.productId)));
     const save = () => localStorage.setItem(storageKey, JSON.stringify(selected));
     const normalizeSelection = (items) => Array.isArray(items)
-        ? items.filter((item) => item && item.productId && item.title && item.image).slice(0, maxItems)
+        ? items.filter((item) => item && item.productId && item.title).slice(0, maxItems)
         : [];
     const load = () => {
         if (editSetId) {
@@ -2713,7 +2733,8 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
         return `${siteText('choose_more', 'Оберіть ще')} ${missing} ${siteText('fragrances_many', 'ароматів')}`;
     };
     const remove = (productId) => {
-        selected = selected.filter((item) => String(item.productId) !== String(productId));
+        const index = selected.findIndex((item) => String(item.productId) === String(productId));
+        if (index >= 0) selected.splice(index, 1);
         save();
         render();
     };
@@ -2800,13 +2821,13 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
             const selectedCard = ids.has(String(card.dataset.productId));
             card.dataset.selected = selectedCard ? 'true' : 'false';
             const label = card.querySelector('[data-discovery-toggle-label]');
-            if (label) label.textContent = selectedCard ? `- ${siteText('remove', 'Прибрати')}` : `+ ${siteText('add', 'Додати')}`;
+            if (label) label.textContent = selectedCard && !duplicates ? `- ${siteText('remove', 'Прибрати')}` : `+ ${siteText('add', 'Додати')}`;
         });
     };
     const render = () => {
         const missing = Math.max(0, maxItems - selected.length);
         const total = selected.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
-        const discounted = total * 0.85;
+        const discounted = discountedTotal();
 
         renderCards();
         renderSlots();
@@ -2821,7 +2842,7 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
         if (discountedNode) discountedNode.textContent = money(discounted);
         if (cartButton) {
             cartButton.disabled = selected.length !== maxItems;
-            cartButton.textContent = labelForMissing(missing);
+            cartButton.textContent = !missing && packaging ? 'Обрати пакування' : labelForMissing(missing);
         }
     };
 
@@ -2830,7 +2851,7 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
             const item = itemFromCard(card);
             const exists = selectedIds().has(String(item.productId));
 
-            if (exists) {
+            if (exists && !duplicates) {
                 remove(item.productId);
                 return;
             }
@@ -2842,6 +2863,7 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
             selected.push(item);
             save();
             render();
+            if (selected.length === maxItems && packaging) cartButton.click();
         });
     });
 
@@ -2858,8 +2880,20 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
         details?.classList.add('hidden');
     });
 
-    cartButton?.addEventListener('click', async () => {
+    cartButton?.addEventListener('click', () => {
+        if (packaging) {
+            updateBox();
+            packaging.showModal();
+        } else saveSet();
+    });
+    boxForm?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        saveSet();
+    });
+
+    async function saveSet() {
         if (cartButton.disabled || selected.length !== maxItems) return;
+        if (boxForm) boxForm.querySelector('[type=submit]').disabled = true;
 
         cartButton.disabled = true;
         cartButton.textContent = siteText('adding', 'Додаємо...');
@@ -2867,49 +2901,59 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
         let lastData = null;
 
         try {
-            if (editSetId && root.dataset.removeSetUrl) {
-                const removeResponse = await fetch(root.dataset.removeSetUrl, {
+            if (root.dataset.saveUrl) {
+                const response = await fetch(root.dataset.saveUrl, {
                     method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                    },
-                    body: JSON.stringify({ discovery_set_id: editSetId }),
+                    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
+                    body: JSON.stringify({ ids: selected.map(item => item.productId), edit: editSetId, box: boxForm?.elements.packaging.value || null }),
                 });
-                const removeData = await removeResponse.json();
-                if (!removeResponse.ok || removeData.ok === false) {
-                    throw new Error(removeData.message || 'Set remove failed');
-                }
-            }
-
-            for (const item of selected) {
-                const response = await fetch(root.dataset.addUrl || '/cart/add', {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                    },
-                    body: JSON.stringify({
-                        product_id: item.productId,
-                        qty: 1,
-                        price: Math.round((Number(item.price) || 0) * 0.85 * 100) / 100,
-                        meta: {
-                            cart_label: item.cartLabel,
-                            volume: item.volume,
-                            brand: item.brand,
-                            name: item.title,
-                            notes: item.notes,
-                            discovery_53: true,
-                            discovery_set_id: setId,
-                            discovery_original_price: item.price,
+                lastData = await response.json();
+                if (!response.ok || !lastData.ok) throw new Error(lastData.message || 'Перевірте склад сету.');
+            } else {
+                if (editSetId && root.dataset.removeSetUrl) {
+                    const removeResponse = await fetch(root.dataset.removeSetUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
                         },
-                    }),
-                });
-                const data = await response.json();
-                if (!response.ok || data.ok === false) throw new Error(data.message || 'Cart add failed');
-                lastData = data;
+                        body: JSON.stringify({ discovery_set_id: editSetId }),
+                    });
+                    const removeData = await removeResponse.json();
+                    if (!removeResponse.ok || removeData.ok === false) {
+                        throw new Error(removeData.message || 'Set remove failed');
+                    }
+                }
+
+                for (const item of selected) {
+                    const response = await fetch(root.dataset.addUrl || '/cart/add', {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify({
+                            product_id: item.productId,
+                            qty: 1,
+                            price: Math.round((Number(item.price) || 0) * 0.85 * 100) / 100,
+                            meta: {
+                                cart_label: item.cartLabel,
+                                volume: item.volume,
+                                brand: item.brand,
+                                name: item.title,
+                                notes: item.notes,
+                                discovery_53: true,
+                                discovery_set_id: setId,
+                                discovery_original_price: item.price,
+                            },
+                        }),
+                    });
+                    const data = await response.json();
+                    if (!response.ok || data.ok === false) throw new Error(data.message || 'Cart add failed');
+                    lastData = data;
+                }
             }
 
             if (lastData) {
@@ -2927,11 +2971,18 @@ document.querySelectorAll('[data-volume-option]').forEach((button) => {
             render();
             window.location.assign(root.dataset.cartUrl || '/cart');
         } catch (error) {
-            console.error('Discovery set add failed', error);
+            window.alert(error.message);
             render();
+        } finally {
+            if (boxForm) boxForm.querySelector('[type=submit]').disabled = false;
         }
-    });
+    }
 
     load();
+    const savedBox = selected.find(item => item.box)?.box;
+    if (savedBox && boxForm) {
+        boxForm.querySelectorAll('input').forEach(input => input.checked = input.value === savedBox);
+        updateBox();
+    }
     render();
 })();

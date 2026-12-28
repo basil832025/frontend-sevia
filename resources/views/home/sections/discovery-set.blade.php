@@ -1,10 +1,11 @@
+@if (\App\Services\Discovery::available())
 @php
     $locale = app()->getLocale();
     $fallbackLocale = config('translatable.fallback_locale', 'uk');
     $discoveryText = static fn (string $key, string $default): string =>
-        data_get($discoveryContent, "{$key}.{$locale}")
+        \App\Services\Discovery::text(data_get($discoveryContent, "{$key}.{$locale}")
         ?: data_get($discoveryContent, "{$key}.{$fallbackLocale}")
-        ?: st("home.discovery_set.{$key}", $default);
+        ?: st("home.discovery_set.{$key}", $default));
 
     $mainImage = data_get($discoveryContent, 'images.main');
     $mobileImage = data_get($discoveryContent, 'images.mobile');
@@ -63,3 +64,4 @@
     </div>
     </div>
 </section>
+@endif

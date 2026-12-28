@@ -13,6 +13,7 @@ class SeviaTemplatePageController
 {
     public function discoveryGuide(): View
     {
+        abort_unless(\App\Services\Discovery::available(), 404);
         return $this->publishedArticle('discovery-53-how-it-works', 'front.sevia::discovery.guide');
     }
 

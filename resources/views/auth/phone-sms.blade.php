@@ -8,8 +8,11 @@
         $authText = static fn (string $key, string $default): string => st("frontend-sevia-auth.$key", $default);
         $authItems = collect($checkoutItems ?? []);
         $authQty = (int) $authItems->sum(fn ($item) => (int) ($item['qty'] ?? 1));
-        $authItemsSubtotal = (float) $authItems->sum(fn ($item) => (float) ($item['old_subtotal'] ?? $item['subtotal'] ?? 0));
-        $authDiscount = max(0, $authItemsSubtotal - (float) ($checkoutTotal ?? 0));
+        $authPackaging = $authItems->sum(fn ($item) => data_get($item, 'meta.discovery_box.paid', 0) * $item['qty']);
+        $authItemsSubtotal = (float) $authItems->sum(fn ($item) => isset($item['meta']['discovery_slot'])
+            ? $item['meta']['discovery_original_price'] * $item['qty']
+            : (float) ($item['old_subtotal'] ?? $item['subtotal'] ?? 0));
+        $authDiscount = max(0, $authItemsSubtotal + $authPackaging - (float) ($checkoutTotal ?? 0));
         $authBottleBreakdown = [];
         $authBottleFee = (float) $authItems->sum(function ($item) {
             $meta = is_array($item['meta'] ?? null) ? $item['meta'] : [];
@@ -529,7 +532,8 @@
                         $name = (string) ($meta['name'] ?? ($labelParts->get(1) ?? ($item['name'] ?? $authText('product_fallback', 'Товар'))));
                         $volume = (string) ($meta['volume'] ?? ($labelParts->get(2) ?? ($item['variant'] ?? '')));
                         $itemQty = (int) ($item['qty'] ?? 1);
-                        $itemTotal = (float) ($item['subtotal'] ?? 0);
+                        $package = $meta['discovery_box'] ?? null;
+                        $itemTotal = (float) ($item['subtotal'] ?? 0) - ($package['paid'] ?? 0) * $itemQty;
                     @endphp
                     <article class="flex min-h-[88px] items-start gap-3.5 border-b border-[#F0E6DE] py-3.5">
                         <div class="flex h-[58px] w-[46px] shrink-0 items-center justify-center bg-[#FDFBF8] p-1.5">
@@ -546,6 +550,12 @@
                             <p class="m-0 text-[14px] font-medium leading-[21px] text-[#5B2730]">{{ $authMoney($itemTotal) }}</p>
                         </div>
                     </article>
+                    @if ($package)
+                        <div class="flex justify-between gap-3 py-3 text-sm">
+                            <span>Discovery · {{ $package['label'] }} × {{ $itemQty }}</span>
+                            <span>{{ $authMoney($package['paid'] * $itemQty) }}</span>
+                        </div>
+                    @endif
                 @empty
                     <p class="py-6 text-[13px] leading-5 text-[#7A4751]">Кошик порожній.</p>
                 @endforelse
@@ -559,6 +569,9 @@
             <div class="border-t border-[#E8DAD0] px-[26px] py-5">
                 <dl class="m-0 grid gap-0 text-[13.5px] leading-5">
                     <div class="flex justify-between py-[5.5px]"><dt class="text-[#7A4751]">Аромати · {{ $authQty }} розпиви</dt><dd class="m-0 text-[#5B2730]">{{ $authMoney($authItemsSubtotal) }}</dd></div>
+                    @if ($authPackaging)
+                        <div class="flex justify-between py-[5.5px]"><dt>Пакування Discovery</dt><dd>{{ $authMoney($authPackaging) }}</dd></div>
+                    @endif
                     <div class="flex justify-between py-[5.5px]"><dt class="text-[#7A4751]">Знижка на аромати</dt><dd class="m-0 text-[#4D8566]">{{ $authDiscount > 0 ? '- ' . $authMoney($authDiscount) : $authMoney(0) }}</dd></div>
                     <div class="flex justify-between py-[5.5px]"><dt class="text-[#7A4751]">Флакони · {{ $authBottleSummaryLabel($authBottleBreakdown, $authBottleCount) }}</dt><dd class="m-0 text-[#5B2730]">{{ $authMoney($authBottleFee) }}</dd></div>
                     <div class="flex justify-between pb-[19px] pt-[5.5px]"><dt class="text-[#7A4751]">Доставка<span data-delivery-summary-title>{{ $isDeliveryStep ? ' · ' . $authText('nova_poshta', 'Нова Пошта') : '' }}</span></dt><dd class="m-0 text-[#5B2730]" data-delivery-summary-price>{{ $isDeliveryStep ? $authNovaWarehouseLabel : $authText('delivery_step', 'на кроці 2') }}</dd></div>

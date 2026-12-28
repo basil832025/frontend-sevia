@@ -11,6 +11,7 @@ class FrontendSeviaServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        $this->app->bind('discovery.catalog', Http\Controllers\SeviaCatalogController::class);
         require_once __DIR__ . '/helpers.php';
 
         $viewPath = __DIR__ . '/../resources/views';

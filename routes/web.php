@@ -29,6 +29,7 @@ Route::get('/cart', [SeviaCartController::class, 'page'])->name('cart.page');
 Route::post('/cart/add', [SeviaCartController::class, 'add'])->name('cart.add');
 Route::post('/cart/quantity', [SeviaCartController::class, 'quantity'])->name('cart.quantity');
 Route::post('/cart/remove', [SeviaCartController::class, 'remove'])->name('cart.remove');
+Route::post('/cart/discovery-set', [SeviaCartController::class, 'saveSet'])->name('cart.discovery-set.save');
 Route::post('/cart/discovery-set/quantity', [SeviaCartController::class, 'discoverySetQuantity'])->name('cart.discovery-set.quantity');
 Route::post('/cart/discovery-set/remove', [SeviaCartController::class, 'removeDiscoverySet'])->name('cart.discovery-set.remove');
 Route::get('/cart/info', [SeviaCartController::class, 'info'])->name('cart.info');

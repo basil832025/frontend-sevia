@@ -102,7 +102,7 @@ class SeviaAccountController extends Controller
             'bonusBalance' => $bonusBalance,
             'ordersCount' => $ordersCount,
             'favoritesCount' => $favoritesCount,
-            'discoveryCount' => 5,
+            'discoveryCount' => \App\Services\Discovery::settings()['size'],
             'trackingOrder' => $this->trackingOrder($orders),
             'recentOrders' => $this->recentOrders($orders, false),
             'wishlistProducts' => $wishlist,
@@ -213,6 +213,24 @@ class SeviaAccountController extends Controller
         $addedCount = 0;
         $skippedCount = 0;
         $cart = app(CartService::class);
+
+        if (\App\Services\Discovery::enabled()) {
+            [$sets, $items] = $items->partition(fn ($item) => data_get($item->meta, 'discovery_53'));
+            foreach ($sets->groupBy('meta.discovery_set_id') as $set) {
+                try {
+                    (new SeviaCartController($cart))->storeDiscovery(app(SeviaCatalogController::class), [
+                        'ids' => $set->pluck('product_id')->all(),
+                        'box' => $set->pluck('meta.discovery_box.key')->filter()->first(),
+                    ], (int) $set->min('qty'));
+                    $addedCount += $set->count();
+                } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+                    if ($exception->getStatusCode() !== 422) {
+                        throw $exception;
+                    }
+                    $skippedCount += $set->count();
+                }
+            }
+        }
 
         foreach ($items as $item) {
             $product = $item->product;
@@ -865,22 +883,24 @@ class SeviaAccountController extends Controller
                     $seenSetIds[$setId] = true;
                     $setItems = $sets->get($setId)->sortBy('id')->values();
                     $qty = (int) max(1, $setItems->min('qty') ?? 1);
-                    $originalTotal = (float) $setItems->sum(fn (OrderItem $setItem): float => (float) data_get($setItem->meta, 'discovery_original_price', $setItem->unit_price) * (float) $setItem->qty);
+                    $box = $setItems->pluck('meta.discovery_box')->filter()->first();
+                    $volume = data_get($setItems->first()->meta, 'volume', '3 мл');
+                    $originalTotal = ($box['price'] ?? 0) * $qty + (float) $setItems->sum(fn (OrderItem $setItem): float => (float) data_get($setItem->meta, 'discovery_original_price', $setItem->unit_price) * (float) $setItem->qty);
                     $discountedTotal = (float) $setItems->sum(fn (OrderItem $setItem): float => (float) $setItem->unit_price * (float) $setItem->qty);
                     $firstItem = $setItems->first();
 
                     return [
                         'type' => 'discovery_set',
                         'id' => $setId,
-                        'meta' => 'Сет · ' . $setItems->count() . ' ароматів · 3 мл · ' . $qty,
-                        'name' => 'DISCOVERY 53',
+                        'meta' => 'Сет · ' . $setItems->count() . ' ароматів · ' . $volume . ' · ' . $qty . ($box ? ' · '.$box['label'].' · '.$this->money($box['paid']).' × '.$qty : ''),
+                        'name' => 'DISCOVERY '.$setItems->count().'×'.$volume,
                         'price' => $this->money($discountedTotal),
                         'old_price' => $originalTotal > $discountedTotal ? $this->money($originalTotal) : null,
                         'image' => $firstItem?->product?->main_image_url ?: $firstItem?->product?->image_url,
                         'product_id' => (int) ($firstItem?->product_id ?? 0),
                         'product_slug' => '',
                         'qty' => $qty,
-                        'volume' => '3 мл',
+                        'volume' => $volume,
                         'children_count' => $setItems->count(),
                         'children' => $setItems
                             ->map(fn (OrderItem $setItem): array => $this->orderDetailRegularItem($setItem, true))
@@ -936,7 +956,7 @@ class SeviaAccountController extends Controller
             'type' => $asSetChild ? 'discovery_child' : 'regular',
             'meta' => trim($brand . ($asSetChild ? '' : ' · Унісекс') . ($volume !== '' ? ' · ' . $volume : '') . ($asSetChild ? '' : ' · ' . $qty)),
             'name' => $name,
-            'price' => $this->money($unitPrice * max($qty, 1)),
+            'price' => $this->money(($unitPrice - data_get($item->meta, 'discovery_box.paid', 0)) * max($qty, 1)),
             'image' => $parent?->main_image_url ?: $parent?->image_url ?: $product?->main_image_url ?: $product?->image_url,
             'product_id' => (int) ($item->product_id ?? 0),
             'product_slug' => (string) ($parent?->slug ?? $product?->slug ?? ''),

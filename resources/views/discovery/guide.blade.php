@@ -6,12 +6,12 @@
 @section('content')
     <main class="discovery-guide-page px-6 py-12 text-[#5B2730] sm:py-20">
         <article>
-            <h1 class="discovery-guide-title font-cormorant">{{ $title }}</h1>
+            <h1 class="discovery-guide-title font-cormorant">{{ \App\Services\Discovery::text($title) }}</h1>
             <div class="discovery-guide text-[#7A4751]">
-                {!! $article !!}
+                {!! \App\Services\Discovery::text($article) !!}
             </div>
             <a class="mt-8 inline-flex border border-[#5B2730] px-6 py-4 uppercase" href="{{ route('discovery-53') }}">
-                Зібрати свій Discovery 5 × 3 мл
+                Зібрати свій {{ \App\Services\Discovery::text('Discovery 5×3 мл') }}
             </a>
         </article>
     </main>

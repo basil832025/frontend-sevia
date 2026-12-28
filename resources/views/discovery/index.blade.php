@@ -1,10 +1,14 @@
 @extends('front.sevia::layouts.app')
 
-@section('title', st('discovery.title', 'Discovery 5x3 мл | Sevia'))
-@section('meta_description', st('discovery.meta_description', 'Збери сет Discovery 5x3 мл з будь-яких пʼяти ароматів Sevia зі знижкою 15%.'))
+@php
+    $rules = \App\Services\Discovery::settings();
+    $boxes = \App\Services\Discovery::boxes();
+@endphp
+@section('title', \App\Services\Discovery::text(st('discovery.title', 'Discovery 5x3 мл | Sevia')))
+@section('meta_description', \App\Services\Discovery::text(st('discovery.meta_description', 'Збери сет Discovery 5x3 мл з будь-яких пʼяти ароматів Sevia зі знижкою 15%.')))
 
     @php
-        $discoveryText = static fn (string $key, string $default): string => st("discovery.$key", $default);
+        $discoveryText = static fn (string $key, string $default): string => \App\Services\Discovery::text(st("discovery.$key", $default));
     $sortLabels = [
         'popular' => 'рекомендоване',
         'price_asc' => 'дешевші',
@@ -40,7 +44,10 @@
 @endphp
 
 @section('content')
-    <main class="bg-white pb-[246px] text-[#5B2730] sm:pb-[118px]" data-discovery-set data-set-size="5" data-add-url="{{ route('cart.add') }}" data-cart-url="{{ route('cart.page') }}" data-remove-set-url="{{ route('cart.discovery-set.remove') }}" data-edit-set-id="{{ $editingDiscoverySetId ?? '' }}">
+    <main class="bg-white pb-[246px] text-[#5B2730] sm:pb-[118px]" data-discovery-set data-set-size="{{ $rules['size'] }}" data-volume="{{ $rules['volume'] }}" data-percent="{{ $rules['discount'] }}" data-duplicates="{{ (int) $rules['duplicates'] }}" data-save-url="{{ \App\Services\Discovery::enabled() ? route('cart.discovery-set.save') : '' }}" data-add-url="{{ route('cart.add') }}" data-cart-url="{{ route('cart.page') }}" data-remove-set-url="{{ route('cart.discovery-set.remove') }}" data-edit-set-id="{{ $editingDiscoverySetId ?? '' }}">
+        @if ($boxes)
+            @include('front.sevia::discovery.packaging')
+        @endif
         <script type="application/json" data-discovery-initial-selection>@json($editingDiscoveryItems ?? [])</script>
         <nav class="flex h-[50px] items-center gap-2.5 px-[68px] pb-2 pt-[22px] text-[13px] leading-5 max-lg:px-6 max-sm:hidden sm:max-lg:h-9 sm:max-lg:px-[49px] sm:max-lg:pb-1.5 sm:max-lg:pt-4 sm:max-lg:text-[9.4px] sm:max-lg:leading-[14px]" aria-label="{{ st('common.navigation', 'Навігація') }}">
             <a class="text-[#7A4751] hover:text-[#5B2730]" href="{{ route('home') }}">{{ st('common.brand', 'Sevia') }}</a>
@@ -349,14 +356,14 @@
                      <p class="m-0 text-[10.5px] font-medium uppercase leading-4 tracking-[1.89px] text-[#A98088]">{{ $discoveryText('set_contents', 'Склад сету') }}</p>
                      <button class="inline-flex items-center gap-[9px] text-[10.5px] uppercase leading-4 tracking-[1.47px] text-[#7A4751] sm:text-[11px] sm:tracking-[1.54px] sm:text-[#5B2730]" type="button" data-discovery-collapse>{{ $discoveryText('collapse', 'Згорнути') }} <span aria-hidden="true">⌄</span></button>
                 </div>
-                <div class="grid max-h-[305px] grid-cols-1 overflow-y-auto border-t border-[#E8DAD0] px-0 sm:min-h-[214px] sm:grid-cols-5 sm:overflow-visible sm:px-[44px]" data-discovery-detail-list></div>
+                <div class="grid max-h-[305px] grid-cols-1 overflow-y-auto border-t border-[#E8DAD0] px-0 sm:min-h-[214px] sm:grid-cols-[repeat(auto-fit,minmax(135px,1fr))] sm:px-[44px]" data-discovery-detail-list></div>
             </div>
 
             <div class="relative min-h-[226px] px-5 py-0 max-sm:group-data-[expanded=true]:min-h-[132.5px] sm:flex sm:min-h-[98px] sm:items-center sm:gap-4 sm:px-[64px] sm:py-4">
                 <button class="absolute right-5 top-3.5 grid h-[68px] w-[22px] shrink-0 place-items-center text-[#7A4751] max-sm:group-data-[expanded=true]:hidden sm:static sm:h-[66px] sm:w-[34px]" type="button" aria-label="Показати склад сету" aria-expanded="false" data-discovery-expand>
                     <span class="text-[16px] sm:text-[15px]" aria-hidden="true">⌃</span>
                 </button>
-                <div class="absolute left-5 right-14 top-3.5 flex h-[68px] justify-center gap-1.5 max-sm:group-data-[expanded=true]:hidden sm:static sm:h-[66px] sm:shrink-0 sm:justify-start sm:gap-2.5" data-discovery-slots></div>
+                <div class="absolute left-5 right-14 top-3.5 flex h-[68px] justify-center gap-1.5 max-sm:group-data-[expanded=true]:hidden sm:static sm:h-[66px] sm:shrink-0 sm:justify-start sm:gap-2.5" style="min-width:0;overflow-x:auto;justify-content:safe center;max-width:100%;flex-shrink:1" data-discovery-slots></div>
                 <div class="absolute left-5 right-5 top-[94px] h-px bg-[#F0E6DE] max-sm:group-data-[expanded=true]:hidden sm:hidden" aria-hidden="true"></div>
                 <div class="absolute left-5 right-5 top-[106px] flex h-[41px] items-center justify-between gap-3.5 max-sm:group-data-[expanded=true]:top-3.5 sm:static sm:ml-auto sm:min-w-0 sm:flex-1 sm:justify-end sm:gap-6">
                      <strong class="text-[10px] font-bold uppercase leading-[15px] tracking-[1.6px] text-[#B03B45] sm:text-[18px] sm:font-semibold sm:normal-case sm:leading-[18px] sm:tracking-[0.24px]">{{ $discoveryText('discount', '-15% знижка') }}</strong>

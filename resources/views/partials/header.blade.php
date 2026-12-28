@@ -34,7 +34,12 @@
         ['label' => 'Discovery 5×3', 'href' => route('discovery-53'), 'auth_only' => false],
         ['label' => $headerText('collections', 'Колекції'), 'href' => route('collections.index'), 'auth_only' => false],
     ];
+    $headerMenuItems = array_filter($headerMenuItems, fn ($item) => \App\Services\Discovery::available()
+        || ! str_contains($item['href'] ?? '', 'discovery-53'));
     $headerMenuItems = array_map(function (array $item): array {
+        if (str_contains($item['href'] ?? '', 'discovery-53')) {
+            $item['label'] = \App\Services\Discovery::text($item['label'] ?? 'Discovery');
+        }
         if (str_contains(mb_strtolower((string) ($item['label'] ?? '')), 'колекц')) {
             $item['href'] = route('collections.index');
         }
