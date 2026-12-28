@@ -7,7 +7,7 @@
         <div class="my-5 grid gap-4 sm:grid-cols-2">
             @foreach (collect($boxes)->groupBy('name', true) as $name => $options)
                 @php($box = $options->first())
-                <article class="border border-[#E8DAD0] bg-white p-3 has-[:checked]:border-[#5B2730]">
+                <article class="flex flex-col border border-[#E8DAD0] bg-white p-3 has-[:checked]:border-[#5B2730]">
                     <a href="{{ $box['image'] }}" target="_blank" rel="noopener" data-preview>
                         <img class="aspect-square w-full object-contain" src="{{ $box['image'] }}" alt="{{ $name }}">
                     </a>
@@ -17,8 +17,9 @@
                         @endforeach
                     </div>
                     <h3 class="my-2 font-cormorant text-2xl">{{ $name }} · +{{ \App\Services\Discovery::price($box['price'], $rules['discount_box'] ? $rules['discount'] : 0) }} ₴</h3>
-                    <p>{{ $box['description'] }}</p>
-                    <div class="flex flex-wrap gap-3">
+                    {{-- The first paragraph is the short description for the selection card. --}}
+                    <p class="text-[13px] leading-[19px]">{{ preg_split('/\R\h*\R/u', trim($box['description']), 2)[0] }}</p>
+                    <div class="mt-auto flex flex-wrap gap-3 text-sm">
                         @foreach ($options as $key => $option)
                             <label class="flex cursor-pointer items-center gap-2 py-3">
                                 <input type="radio" required name="packaging" value="{{ $key }}" data-photo="{{ $option['image'] }}"
