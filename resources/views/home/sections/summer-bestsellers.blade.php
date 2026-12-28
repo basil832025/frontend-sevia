@@ -30,7 +30,7 @@
                         <div class="mt-auto flex h-[47px] items-center justify-between border-t border-[#EFE4D9] pt-3 max-sm:h-[38px] max-sm:border-t-0 max-sm:pt-[5px]">
                             <p class="m-0 flex items-end gap-[5px]">
                                 <span class="text-[15px] font-semibold leading-[23px] text-[#5B2730] max-sm:text-[13.5px] max-sm:leading-4" data-product-price-display>{{ $defaultVolume['price_label'] }}</span>
-                                <span class="text-[10.5px] leading-4 text-[#A98088] max-sm:hidden" data-product-volume-label>/ {{ $defaultVolume['label'] }}</span>
+                                <span class="text-[10.5px] leading-4 text-[#A98088]" data-product-volume-label>/ {{ $defaultVolume['label'] }}</span>
                             </p>
                             <span class="flex size-[34px] items-center justify-center rounded-full border border-[#A85D66] text-[19px] leading-[19px] text-[#A85D66] max-sm:size-[26px] max-sm:border-[#5B2730] max-sm:text-[15px] max-sm:leading-[18px] max-sm:text-[#5B2730]" aria-hidden="true">+</span>
                         </div>
