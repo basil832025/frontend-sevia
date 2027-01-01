@@ -504,7 +504,8 @@ document.querySelectorAll('[data-cart-remove-form]').forEach((form) => {
     });
 
     const post = async (url, payload) => {
-        const response = await fetch(url, {
+        const send = url === form.action ? window.smsFetch : window.fetch;
+        const response = await send(url, {
             method: 'POST',
             headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
             body: JSON.stringify(payload),
@@ -863,7 +864,8 @@ document.querySelectorAll('[data-cart-remove-form]').forEach((form) => {
         return valid;
     };
     const request = async (url, payload) => {
-        const response = await fetch(url, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify(payload) });
+        const send = url === form.action ? window.smsFetch : window.fetch;
+        const response = await send(url, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify(payload) });
         const data = await response.json();
         if (!response.ok || data.ok === false) throw new Error(data.message || siteText('request_error', 'Не вдалося виконати запит.'));
         return data;

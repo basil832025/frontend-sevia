@@ -63,8 +63,8 @@ Route::get('/checkout/nova-post/cities', [NovaPostController::class, 'cities'])-
 Route::get('/checkout/nova-post/warehouses', [NovaPostController::class, 'warehouses'])->name('checkout.nova-post.warehouses');
 Route::get('/checkout/nova-post/streets', [NovaPostController::class, 'streets'])->name('checkout.nova-post.streets');
 Route::get('/checkout/nova-post/delivery-prices', [NovaPostController::class, 'deliveryPrices'])->name('checkout.nova-post.delivery-prices');
-Route::post('/auth/phone-sms/send-code', [ClientAuthController::class, 'loginPhoneSms'])->name('auth.phone.send');
-Route::post('/auth/phone-sms/verify', [ClientAuthController::class, 'verifyPhoneSms'])->name('auth.phone.verify');
+Route::post('/auth/phone-sms/send-code', [ClientAuthController::class, 'loginPhoneSms'])->name('auth.phone.send')->middleware('throttle:5,1,duxi-sms-send');
+Route::post('/auth/phone-sms/verify', [ClientAuthController::class, 'verifyPhoneSms'])->name('auth.phone.verify')->middleware('throttle:10,1,duxi-sms-verify');
 Route::get('/search', [SeviaSearchController::class, 'index'])->name('search.index');
 Route::get('/product/{product:slug}', [SeviaProductController::class, 'show'])->name('product.show');
 Route::post('/product/{product:slug}/reviews', [SeviaProductReviewController::class, 'store'])

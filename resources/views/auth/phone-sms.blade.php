@@ -4,6 +4,7 @@
 @section('meta_description', st('frontend-sevia-auth.meta_description', 'Авторизація Sevia за номером телефону'))
 
 @section('content')
+    @include('components.sms-challenge')
     @php
         $authText = static fn (string $key, string $default): string => st("frontend-sevia-auth.$key", $default);
         $authItems = collect($checkoutItems ?? []);
